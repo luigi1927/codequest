@@ -1,0 +1,279 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int              @id @default(autoincrement()) @db.UnsignedInt
+  username      String           @unique @db.VarChar(40)
+  email         String           @unique @db.VarChar(120)
+  passwordHash  String           @map("password_hash") @db.VarChar(255)
+  xpTotal       Int              @default(0) @map("xp_total") @db.UnsignedInt
+  coins         Int              @default(0) @db.UnsignedInt
+  avatarId      Int?             @map("avatar_id") @db.UnsignedInt
+  avatarConfig  Json?            @map("avatar_config")
+  pathId        Int?             @map("path_id") @db.UnsignedInt
+  recoveryKey   String?          @map("recovery_key") @db.VarChar(40)
+  streakDays    Int              @default(0) @map("streak_days") @db.UnsignedInt
+  lastChestDate DateTime?        @map("last_chest_date") @db.Date
+  createdAt     DateTime         @default(now()) @map("created_at")
+  avatar        Avatar?          @relation(fields: [avatarId], references: [id])
+  path          LearningPath?    @relation(fields: [pathId], references: [id])
+  avatars       UserAvatar[]
+  avatarItems   UserAvatarItem[]
+  labs          UserLab[]
+  progress      UserProgress[]
+  challenges    UserChallenge[]
+  dailyClaims   UserDailyClaim[]
+
+  @@index([pathId])
+  @@map("users")
+}
+
+model Language {
+  id      Int             @id @default(autoincrement()) @db.UnsignedInt
+  name    String          @db.VarChar(60)
+  slug    String          @unique @db.VarChar(60)
+  icon    String          @default("💻") @db.VarChar(10)
+  modules Module[]
+  paths   LearningPath[]
+
+  @@map("languages")
+}
+
+model Module {
+  id          Int           @id @default(autoincrement()) @db.UnsignedInt
+  languageId  Int           @map("language_id") @db.UnsignedInt
+  title       String        @db.VarChar(120)
+  description String        @db.Text
+  kind        ModuleKind    @default(language)
+  orderIndex  Int           @default(0) @map("order_index") @db.UnsignedInt
+  language    Language      @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  levels      Level[]
+  paths       PathModule[]
+
+  @@index([languageId, orderIndex])
+  @@map("modules")
+}
+
+enum ModuleKind {
+  language
+  architecture
+
+  @@map("kind")
+}
+
+model Level {
+  id              Int            @id @default(autoincrement()) @db.UnsignedInt
+  moduleId        Int            @map("module_id") @db.UnsignedInt
+  title           String         @db.VarChar(120)
+  description     String         @db.Text
+  orderIndex      Int            @default(0) @map("order_index") @db.UnsignedInt
+  xpReward        Int            @default(0) @map("xp_reward") @db.UnsignedInt
+  coinReward      Int            @default(0) @map("coin_reward") @db.UnsignedInt
+  requiredLevelId Int?           @map("required_level_id") @db.UnsignedInt
+  module          Module         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  requiredLevel   Level?         @relation("LevelChain", fields: [requiredLevelId], references: [id])
+  nextLevels      Level[]        @relation("LevelChain")
+  lessons         Lesson[]
+  lab             CodeLab?
+  progress        UserProgress[]
+
+  @@index([moduleId, orderIndex])
+  @@map("levels")
+}
+
+model Lesson {
+  id              Int         @id @default(autoincrement()) @db.UnsignedInt
+  levelId         Int         @map("level_id") @db.UnsignedInt
+  title           String      @db.VarChar(120)
+  contentMarkdown String      @map("content_markdown") @db.Text
+  orderIndex      Int         @default(0) @map("order_index") @db.UnsignedInt
+  level           Level       @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  challenges      Challenge[]
+
+  @@index([levelId, orderIndex])
+  @@map("lessons")
+}
+
+model Challenge {
+  id            Int             @id @default(autoincrement()) @db.UnsignedInt
+  lessonId      Int             @map("lesson_id") @db.UnsignedInt
+  type          ChallengeType
+  question      String          @db.Text
+  optionsJson   Json?           @map("options_json")
+  correctAnswer String          @map("correct_answer") @db.VarChar(255)
+  explanation   String          @db.Text
+  lesson        Lesson          @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  users         UserChallenge[]
+
+  @@index([lessonId])
+  @@map("challenges")
+}
+
+enum ChallengeType {
+  multiple_choice
+  code_fill
+  order_code
+
+  @@map("type")
+}
+
+model Avatar {
+  id         Int          @id @default(autoincrement()) @db.UnsignedInt
+  name       String       @db.VarChar(60)
+  priceCoins Int          @default(0) @map("price_coins") @db.UnsignedInt
+  assetUrl   String       @map("asset_url") @db.VarChar(255)
+  users      User[]
+  owners     UserAvatar[]
+
+  @@map("avatars")
+}
+
+model AvatarItem {
+  id         Int              @id @default(autoincrement()) @db.UnsignedInt
+  slug       String           @unique @db.VarChar(60)
+  category   AvatarCategory
+  name       String           @db.VarChar(80)
+  priceCoins Int              @default(0) @map("price_coins") @db.UnsignedInt
+  icon       String           @default("✨") @db.VarChar(10)
+  sortOrder  Int              @default(0) @map("sort_order") @db.UnsignedInt
+  owners     UserAvatarItem[]
+
+  @@index([category, sortOrder])
+  @@map("avatar_items")
+}
+
+enum AvatarCategory {
+  hair
+  outfit
+  armor
+  accessory
+  aura
+  pet
+
+  @@map("category")
+}
+
+model UserAvatarItem {
+  userId Int        @map("user_id") @db.UnsignedInt
+  itemId Int        @map("item_id") @db.UnsignedInt
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item   AvatarItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([userId, itemId])
+  @@map("user_avatar_items")
+}
+
+model CodeLab {
+  id             Int    @id @default(autoincrement()) @db.UnsignedInt
+  levelId        Int    @unique @map("level_id") @db.UnsignedInt
+  title          String @db.VarChar(120)
+  instructions   String @db.Text
+  starterCode    String @map("starter_code") @db.Text
+  solutionCode   String @map("solution_code") @db.Text
+  expectedOutput String @map("expected_output") @db.Text
+  level          Level  @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  completions    UserLab[]
+
+  @@map("code_labs")
+}
+
+model UserLab {
+  userId      Int      @map("user_id") @db.UnsignedInt
+  labId       Int      @map("lab_id") @db.UnsignedInt
+  completedAt DateTime @default(now()) @map("completed_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lab         CodeLab  @relation(fields: [labId], references: [id], onDelete: Cascade)
+
+  @@id([userId, labId])
+  @@map("user_labs")
+}
+
+model LearningPath {
+  id           Int          @id @default(autoincrement()) @db.UnsignedInt
+  languageId   Int          @map("language_id") @db.UnsignedInt
+  architecture String?      @db.VarChar(40)
+  title        String       @db.VarChar(120)
+  description  String       @db.Text
+  icon         String       @default("🗺️") @db.VarChar(10)
+  orderIndex   Int          @default(0) @map("order_index") @db.UnsignedInt
+  language     Language     @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  modules      PathModule[]
+  users        User[]
+
+  @@index([languageId, orderIndex])
+  @@map("learning_paths")
+}
+
+model PathModule {
+  pathId     Int          @map("path_id") @db.UnsignedInt
+  moduleId   Int          @map("module_id") @db.UnsignedInt
+  orderIndex Int          @default(0) @map("order_index") @db.UnsignedInt
+  path       LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  module     Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@id([pathId, moduleId])
+  @@index([pathId, orderIndex])
+  @@map("path_modules")
+}
+
+model UserAvatar {
+  userId   Int    @map("user_id") @db.UnsignedInt
+  avatarId Int    @map("avatar_id") @db.UnsignedInt
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  avatar   Avatar @relation(fields: [avatarId], references: [id], onDelete: Cascade)
+
+  @@id([userId, avatarId])
+  @@map("user_avatars")
+}
+
+model UserProgress {
+  id          Int            @id @default(autoincrement()) @db.UnsignedInt
+  userId      Int            @map("user_id") @db.UnsignedInt
+  levelId     Int            @map("level_id") @db.UnsignedInt
+  status      ProgressStatus @default(locked)
+  score       Int            @default(0) @db.UnsignedInt
+  attempts    Int            @default(0) @db.UnsignedInt
+  completedAt DateTime?      @map("completed_at")
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level       Level          @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, levelId])
+  @@map("user_progress")
+}
+
+enum ProgressStatus {
+  locked
+  available
+  completed
+}
+
+model UserChallenge {
+  userId      Int      @map("user_id") @db.UnsignedInt
+  challengeId Int      @map("challenge_id") @db.UnsignedInt
+  isCorrect   Boolean  @default(false) @map("is_correct") @db.TinyInt
+  answeredAt  DateTime @default(now()) @map("answered_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, challengeId])
+  @@map("user_challenges")
+}
+
+model UserDailyClaim {
+  userId     Int      @map("user_id") @db.UnsignedInt
+  claimDate  DateTime @map("claim_date") @db.Date
+  claimKey   String   @map("claim_key") @db.VarChar(40)
+  xpReward   Int      @default(0) @map("xp_reward") @db.UnsignedInt
+  coinReward Int      @default(0) @map("coin_reward") @db.UnsignedInt
+  createdAt  DateTime @default(now()) @map("created_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, claimDate, claimKey])
+  @@map("user_daily_claims")
+}

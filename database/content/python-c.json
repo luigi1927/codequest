@@ -1,0 +1,528 @@
+{
+  "modules": [
+    {
+      "key": "py-fundamentos",
+      "levels": [
+        {
+          "key": "py-variables",
+          "lessons": [
+            {
+              "title": "Variables: etiquetas para tus datos",
+              "contentMarkdown": "## Una etiqueta para cada dato\n\nUna variable es un nombre que apunta a un valor guardado en memoria. En Python no hace falta declarar el tipo antes de usarla: asignas con `=` y el nombre queda listo para leerlo o cambiarlo. Piensa en una caja con etiqueta: la etiqueta es el nombre y el contenido puede reemplazarse.\n\n```python\nvida = 100\nnombre = 'Nova'\nvivo = True\n```\n\nPython deduce el tipo del valor: `int` para enteros, `float` para decimales, `str` para texto y `bool` para verdadero o falso. La función `type()` lo confirma cuando tienes dudas.\n\n## Nombres que se entienden\n\nUn buen nombre describe el contenido y evita confusiones. Usa minúsculas y guiones bajos, como `puntos_totales`; empieza con una letra o un guion bajo; y no uses palabras reservadas como `if` o `class`. El código se lee muchas más veces de las que se escribe, así que un nombre claro ahorra tiempo y errores.\n\n## Reasignar también es parte del juego\n\nUna variable puede cambiar de valor e incluso de tipo mientras el programa avanza. Lo importante es que el programa sepa qué espera en cada momento.\n\n```python\nnivel = 1\nnivel = nivel + 1\nprint(nivel)\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué tipo tiene el valor 42?",
+                  "options": ["str", "int", "float", "bool"],
+                  "answerIndex": 1,
+                  "explanation": "42 no tiene decimales ni comillas, así que Python lo trata como un entero de tipo int."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué texto devuelve la expresión `type(3.5).__name__`?",
+                  "answer": "float",
+                  "explanation": "3.5 tiene parte decimal, por eso su tipo es float y __name__ devuelve el nombre del tipo."
+                }
+              ]
+            },
+            {
+              "title": "Tipos y conversión",
+              "contentMarkdown": "## Cuatro tipos para empezar\n\nCada valor tiene un tipo que decide qué operaciones acepta. Los enteros (`int`) cuentan cosas completas, los decimales (`float`) miden cantidades continuas, el texto (`str`) guarda caracteres y los booleanos (`bool`) representan verdadero o falso. Mezclar tipos sin cuidado produce resultados inesperados.\n\n```python\nedad = 14\nestatura = 1.62\nnombre = 'Luna'\nactivo = True\n```\n\n## input siempre devuelve texto\n\nCuando el programa pide datos con `input()`, recibe una cadena aunque la persona escriba números. Para sumar esos datos hay que convertirlos primero.\n\n```python\nedad = int(input('¿Cuántos años tienes? '))\nprint(edad + 1)\n```\n\n## Conversiones explícitas\n\n`int()`, `float()` y `str()` transforman valores cuando la conversión tiene sentido. Convertir `'14'` funciona; convertir `'hola'` lanza un `ValueError`. Hacer la conversión en el momento adecuado evita errores silenciosos y hace visible qué espera el programa.\n\n```python\nprint(int('14') + 1)\nprint(str(42) + ' puntos')\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué imprime `print('7' + '3')`?",
+                  "options": ["10", "73", "Error", "7 3"],
+                  "answerIndex": 1,
+                  "explanation": "Ambos valores son texto, así que el operador + los concatena y produce '73', no una suma numérica."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué tipo de dato devuelve siempre la función `input()`?",
+                  "answer": "str",
+                  "explanation": "input() entrega lo escrito como texto; si necesitas un número debes convertir con int() o float()."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Ficha de personaje",
+            "instructions": "Crea tres variables: nombre con el texto Nova, nivel con el entero 3 y vida con el decimal 87.5. Después imprime cada una en su propia línea, en ese orden.",
+            "starterCode": "# Crea las variables y muestra cada valor\n",
+            "solutionCode": "nombre = 'Nova'\nnivel = 3\nvida = 87.5\nprint(nombre)\nprint(nivel)\nprint(vida)\n",
+            "expectedOutput": "Nova\n3\n87.5"
+          }
+        },
+        {
+          "key": "py-numeros-texto",
+          "lessons": [
+            {
+              "title": "Aritmética y prioridad",
+              "contentMarkdown": "## Operadores que ya conoces y otros nuevos\n\nPython suma con `+`, resta con `-`, multiplica con `*` y divide con `/`. Además ofrece `//` para la división entera, `%` para el resto y `**` para potencias. La división normal siempre produce un decimal, aunque el resultado sea exacto.\n\n```python\ntotal = 17\ncajas = 5\nprint(total // cajas)\nprint(total % cajas)\n```\n\n## El resto cuenta historias\n\nEl operador `%` responde qué sobra de un reparto. Sirve para saber si un número es par (`n % 2 == 0`), para convertir segundos en minutos o para repartir turnos. La división entera y el resto trabajan juntos: cociente y sobrante del mismo reparto.\n\n## Paréntesis para controlar el orden\n\nLa multiplicación se resuelve antes que la suma, y la potencia antes que la multiplicación. Cuando la intención no sea obvia, usa paréntesis: comunican el orden y evitan suposiciones.\n\n```python\nprint(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(2 ** 10)\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Cuál es el resultado de `17 // 5`?",
+                  "options": ["3.4", "3", "4", "2"],
+                  "answerIndex": 1,
+                  "explanation": "El operador // devuelve la parte entera de la división: 17 entre 5 cabe 3 veces y sobra 2."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué imprime `print(7 % 3)`?",
+                  "answer": "1",
+                  "explanation": "7 dividido entre 3 da 2 y sobra 1, así que el módulo devuelve 1."
+                }
+              ]
+            },
+            {
+              "title": "Texto, print y f-strings",
+              "contentMarkdown": "## Construir mensajes\n\nLas cadenas se escriben entre comillas simples o dobles y se pueden unir con `+` o repetir con `*`. Unir texto y números directamente con `+` falla: primero hay que convertir el número con `str()`.\n\n```python\nnombre = 'Nova'\nnivel = 3\nprint(nombre + ' sube al nivel ' + str(nivel))\n```\n\n## f-strings: texto con expresiones dentro\n\nUn f-string empieza con `f` y permite insertar expresiones entre llaves. Es la forma más legible de combinar datos y formato, porque el mensaje y los valores se ven juntos.\n\n```python\nnombre = 'Nova'\nnivel = 3\nprint(f'{nombre} sube al nivel {nivel}')\nprint(f'Doble de nivel: {nivel * 2}')\n```\n\n## Controlar la salida\n\n`print()` separa los argumentos con un espacio y termina con un salto de línea. Los parámetros `sep` y `end` cambian ese comportamiento, útil para tablas o para imprimir sin saltar de línea.\n\n```python\nprint('a', 'b', sep='-')\nprint('cargando', end='...')\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué imprime `print('a', 'b', sep='-')`?",
+                  "options": ["a b", "a-b", "ab", "a, b"],
+                  "answerIndex": 1,
+                  "explanation": "El parámetro sep define el separador entre argumentos; con '-' la salida es a-b."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué imprime `print('py' * 3)`?",
+                  "answer": "pypypy",
+                  "explanation": "Multiplicar una cadena por un entero la repite esa cantidad de veces, sin espacios añadidos."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Recibo de tienda",
+            "instructions": "Con precio 12.5 y cantidad 3, calcula el subtotal, un IVA del 16 por ciento y el total. Imprime tres líneas con dos decimales: Subtotal, IVA y Total, cada una con su etiqueta y dos puntos.",
+            "starterCode": "precio = 12.5\ncantidad = 3\n# Calcula e imprime el recibo\n",
+            "solutionCode": "precio = 12.5\ncantidad = 3\nsubtotal = precio * cantidad\niva = subtotal * 0.16\ntotal = subtotal + iva\nprint(f'Subtotal: {subtotal:.2f}')\nprint(f'IVA: {iva:.2f}')\nprint(f'Total: {total:.2f}')\n",
+            "expectedOutput": "Subtotal: 37.50\nIVA: 6.00\nTotal: 43.50"
+          }
+        }
+      ]
+    },
+    {
+      "key": "py-control",
+      "levels": [
+        {
+          "key": "py-decisiones",
+          "lessons": [
+            {
+              "title": "if, elif y else",
+              "contentMarkdown": "## Elegir un camino\n\nUn programa cobra vida cuando decide. La instrucción `if` evalúa una condición y ejecuta su bloque solo si el resultado es verdadero. Las comparaciones (`==`, `!=`, `<`, `>`, `<=`, `>=`) producen un booleano que responde a esa pregunta.\n\n```python\nvida = 25\nif vida > 0:\n    print('El personaje sigue en pie')\n```\n\n## Varias opciones en cadena\n\n`elif` añade condiciones alternativas y `else` cubre lo que no cumplió ninguna. Python revisa de arriba hacia abajo y se detiene en la primera coincidencia, así que el orden importa: coloca primero los casos más específicos.\n\n```python\npuntos = 72\nif puntos >= 90:\n    rango = 'oro'\nelif puntos >= 60:\n    rango = 'plata'\nelse:\n    rango = 'bronce'\nprint(rango)\n```\n\n## La indentación es la estructura\n\nEn Python el bloque se define por la sangría, no por llaves. Cuatro espacios son la convención. Otra verdad cómoda: muchos valores se consideran falsos, como `0`, `''`, `[]` y `None`; el resto suele ser verdadero. Y recuerda que `=` asigna mientras `==` compara.\n\n```python\nif []:\n    print('no se ejecuta')\nelse:\n    print('una lista vacía es falsa')\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "Si la condición de un `if` es el número 0 y existe un `else`, ¿qué bloque se ejecuta?",
+                  "options": ["El bloque del if", "El bloque del elif", "El bloque del else", "Se lanza un error"],
+                  "answerIndex": 2,
+                  "explanation": "0 se evalúa como falso, por eso el if no entra y el control pasa al else."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué operador se usa para comprobar si dos valores son iguales?",
+                  "answer": "==",
+                  "explanation": "El doble igual compara valores y devuelve un booleano; el igual simple asigna."
+                }
+              ]
+            },
+            {
+              "title": "match y case",
+              "contentMarkdown": "## Comparar contra patrones\n\n`match` toma un valor y lo compara con varios patrones escritos en bloques `case`. Es más claro que una cadena larga de `if` cuando hay muchas opciones discretas, como turnos, comandos o estados.\n\n```python\nturno = 'tarde'\nmatch turno:\n    case 'mañana':\n        print('Temprano')\n    case 'tarde':\n        print('Después de comer')\n    case _:\n        print('Sin turno')\n```\n\n## El comodín y las alternativas\n\nEl patrón `_` actúa como comodín y cubre cualquier valor que no coincidió antes. El operador `|` agrupa alternativas dentro de un mismo `case`. También puedes añadir una guarda con `if` para exigir una condición extra.\n\n```python\ncodigo = 404\nmatch codigo:\n    case 200 | 201:\n        print('Todo bien')\n    case n if n >= 500:\n        print('Fallo del servidor')\n    case _:\n        print('Otro estado')\n```\n\n## ¿match o if?\n\nUsa `match` cuando comparas un valor contra formas conocidas; usa `if` cuando necesitas rangos o condiciones combinadas con `and` y `or`. Ambos pueden convivir, pero elige el que deje la intención más visible.",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "Con turno igual a 'tarde', ¿qué imprime el primer ejemplo?",
+                  "options": ["Temprano", "Después de comer", "Sin turno", "Nada"],
+                  "answerIndex": 1,
+                  "explanation": "El segundo case coincide con 'tarde', así que se ejecuta su bloque y los siguientes se omiten."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué patrón comodín cubre cualquier caso en un `match`?",
+                  "answer": "_",
+                  "explanation": "El guion bajo es el patrón comodín y coincide con cualquier valor restante."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Clasificador de IMC",
+            "instructions": "Calcula el IMC con peso 70 y altura 1.75 usando peso dividido entre altura al cuadrado. Clasifica como Bajo si es menor que 18.5, Normal si es menor que 25 y Alto en otro caso. Imprime el IMC con dos decimales y la categoría, cada uno en su línea.",
+            "starterCode": "peso = 70\naltura = 1.75\n# Calcula el IMC y clasifícalo\n",
+            "solutionCode": "peso = 70\naltura = 1.75\nimc = peso / (altura ** 2)\nif imc < 18.5:\n    categoria = 'Bajo'\nelif imc < 25:\n    categoria = 'Normal'\nelse:\n    categoria = 'Alto'\nprint(f'IMC: {imc:.2f}')\nprint(f'Categoria: {categoria}')\n",
+            "expectedOutput": "IMC: 22.86\nCategoria: Normal"
+          }
+        },
+        {
+          "key": "py-bucles",
+          "lessons": [
+            {
+              "title": "for y range",
+              "contentMarkdown": "## Repetir sin copiar y pegar\n\nUn bucle `for` recorre una secuencia y ejecuta su bloque una vez por cada elemento. Funciona con listas, cadenas y cualquier objeto iterable. El nombre que escribes después de `for` toma un elemento distinto en cada vuelta.\n\n```python\nfor letra in 'sol':\n    print(letra)\n```\n\n## range genera números\n\n`range` produce una secuencia de enteros sin guardarlos todos en memoria. Con un argumento llega hasta ese número sin incluirlo; con dos defines inicio y fin; con tres agregas el paso.\n\n```python\nfor i in range(5):\n    print(i)\n\nfor par in range(2, 11, 2):\n    print(par)\n```\n\n## Acumular resultados\n\nEl patrón más común es empezar con un valor neutro y actualizarlo en cada vuelta. Así se suman notas, se cuentan coincidencias o se construye texto.\n\n```python\ntotal = 0\nfor numero in [4, 7, 2]:\n    total += numero\nprint(total)\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué produce `list(range(1, 5))`?",
+                  "options": ["[1, 2, 3, 4, 5]", "[1, 2, 3, 4]", "[0, 1, 2, 3, 4]", "[2, 3, 4, 5]"],
+                  "answerIndex": 1,
+                  "explanation": "range incluye el inicio y excluye el final, así que genera 1, 2, 3 y 4."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué imprime `print(sum(range(5)))`?",
+                  "answer": "10",
+                  "explanation": "range(5) produce 0, 1, 2, 3 y 4; su suma es 10."
+                }
+              ]
+            },
+            {
+              "title": "while, break y continue",
+              "contentMarkdown": "## Repetir mientras se cumpla algo\n\n`while` repite su bloque mientras la condición sea verdadera. Es ideal cuando no sabes de antemano cuántas vueltas harán falta, por ejemplo al esperar que un valor baje hasta cero. Dentro del bucle debes modificar algo que afecte la condición; si no, el programa nunca termina.\n\n```python\ncontador = 3\nwhile contador > 0:\n    print(contador)\n    contador -= 1\n```\n\n## Romper y saltar\n\n`break` sale del bucle de inmediato. `continue` salta al siguiente ciclo sin ejecutar el resto del bloque. Juntos permiten escribir bucles con una salida clara y evitar anidar demasiadas condiciones.\n\n```python\nfor numero in range(10):\n    if numero == 4:\n        break\n    if numero % 2 == 0:\n        continue\n    print(numero)\n```\n\n## El patrón while True\n\nA veces la condición se comprueba dentro con `break`. Ese patrón es útil para menús y lecturas hasta encontrar el valor buscado, siempre que exista una salida garantizada.",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué imprime este código?\n\n```python\nn = 0\nwhile n < 3:\n    n += 1\nprint(n)\n```",
+                  "options": ["0", "2", "3", "4"],
+                  "answerIndex": 2,
+                  "explanation": "El bucle se repite mientras n sea menor que 3; al salir, n vale exactamente 3."
+                },
+                {
+                  "type": "order_code",
+                  "question": "Ordena las líneas para imprimir una cuenta regresiva del 3 al 1.",
+                  "pieces": ["contador = 3", "while contador > 0:", "    print(contador)", "    contador -= 1"],
+                  "explanation": "Primero se inicializa el contador, luego el while comprueba la condición, se imprime el valor y se reduce en uno para evitar un bucle infinito."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Tabla de multiplicar",
+            "instructions": "Usa un bucle for con range para imprimir la tabla del 7 desde el 1 hasta el 5. Cada línea debe tener la forma 7 x 1 = 7, con espacios alrededor del signo igual.",
+            "starterCode": "n = 7\n# Recorre del 1 al 5 e imprime la tabla\n",
+            "solutionCode": "n = 7\nfor i in range(1, 6):\n    print(f'{n} x {i} = {n * i}')\n",
+            "expectedOutput": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35"
+          }
+        }
+      ]
+    },
+    {
+      "key": "py-funciones",
+      "levels": [
+        {
+          "key": "py-funciones-parametros",
+          "lessons": [
+            {
+              "title": "Funciones: def y return",
+              "contentMarkdown": "## Dar nombre a una acción\n\nUna función agrupa pasos que pertenecen juntos y les pone un nombre. Se define con `def`, recibe datos entre paréntesis y puede devolver un resultado con `return`. Después se llama escribiendo su nombre y los argumentos.\n\n```python\ndef saludar(nombre):\n    return f'Hola, {nombre}'\n\nmensaje = saludar('Nova')\nprint(mensaje)\n```\n\n## return no es print\n\n`print` muestra algo en pantalla; `return` entrega un valor al código que llamó a la función. Un valor devuelto se puede guardar, comparar o pasar a otra función. Si una función no tiene `return`, devuelve `None`, que representa la ausencia de resultado.\n\n```python\ndef promedio(a, b):\n    return (a + b) / 2\n\nresultado = promedio(8, 10)\nprint(resultado + 1)\n```\n\n## Una responsabilidad por función\n\nLas funciones cortas y enfocadas son fáciles de probar y reutilizar. Si una función calcula, imprime y guarda a la vez, cuesta cambiar una parte sin romper otra. Separa: una función calcula, otra muestra.",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué devuelve una función que no tiene ninguna instrucción `return`?",
+                  "options": ["0", "None", "Una cadena vacía", "Un error de sintaxis"],
+                  "answerIndex": 1,
+                  "explanation": "Sin return explícito, Python devuelve None, el valor que representa la ausencia de resultado."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué palabra clave usa una función para entregar un valor a quien la llamó?",
+                  "answer": "return",
+                  "explanation": "return termina la función y devuelve el valor indicado al punto donde se hizo la llamada."
+                }
+              ]
+            },
+            {
+              "title": "Parámetros flexibles",
+              "contentMarkdown": "## Valores por defecto\n\nPuedes asignar un valor a un parámetro para que sea opcional. Los parámetros con valor por defecto deben ir después de los obligatorios. Al llamar, puedes pasar argumentos por posición o por nombre; el nombre deja la intención más clara y evita confusiones cuando hay varios parámetros.\n\n```python\ndef crear_personaje(nombre, vida=100, nivel=1):\n    return f'{nombre} ({vida} PV, nivel {nivel})'\n\nprint(crear_personaje('Nova'))\nprint(crear_personaje('Rex', nivel=5))\n```\n\n## Muchos argumentos con *args y **kwargs\n\n`*args` recoge los argumentos posicionales sobrantes en una tupla. `**kwargs` recoge los argumentos con nombre en un diccionario. Sirven para envolver funciones o aceptar opciones variables sin escribir una firma enorme.\n\n```python\ndef sumar(*numeros):\n    return sum(numeros)\n\ndef configurar(**opciones):\n    print(opciones)\n```\n\n## Cuidado con los valores mutables\n\nUn valor por defecto se crea una sola vez. Usar una lista vacía como defecto hace que todas las llamadas compartan la misma lista. El patrón seguro es usar `None` y crear la lista dentro de la función.\n\n```python\ndef agregar(item, lista=None):\n    if lista is None:\n        lista = []\n    lista.append(item)\n    return lista\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué imprime `print(crear_personaje('Rex', nivel=5))` con la función del ejemplo?",
+                  "options": ["Rex (5 PV, nivel 1)", "Rex (100 PV, nivel 5)", "Rex (100 PV, nivel 1)", "Error por argumentos"],
+                  "answerIndex": 1,
+                  "explanation": "vida conserva su valor por defecto 100 y nivel se sustituye por 5 gracias al argumento con nombre."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué tipo de objeto crea `*args` dentro de una función?",
+                  "answer": "tuple",
+                  "explanation": "*args agrupa los argumentos posicionales sobrantes en una tupla, que es inmutable y se recorre con for."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Calculadora flexible",
+            "instructions": "Define calcular(a, b, operacion='suma') que devuelva la suma si la operación es suma, la resta si es resta y el producto si es multiplica. Imprime calcular(8, 3), calcular(8, 3, 'resta') y calcular(8, 3, operacion='multiplica'), cada resultado en su línea.",
+            "starterCode": "def calcular(a, b, operacion='suma'):\n    # Devuelve el resultado según la operación\n    pass\n",
+            "solutionCode": "def calcular(a, b, operacion='suma'):\n    if operacion == 'suma':\n        return a + b\n    if operacion == 'resta':\n        return a - b\n    if operacion == 'multiplica':\n        return a * b\n    return None\n\nprint(calcular(8, 3))\nprint(calcular(8, 3, 'resta'))\nprint(calcular(8, 3, operacion='multiplica'))\n",
+            "expectedOutput": "11\n5\n24"
+          }
+        },
+        {
+          "key": "py-scope",
+          "lessons": [
+            {
+              "title": "Scope: dónde viven las variables",
+              "contentMarkdown": "## Cada función tiene su espacio\n\nUna variable creada dentro de una función es local: existe solo mientras esa función se ejecuta. Python busca nombres en orden: primero lo local, luego lo envolvente, después lo global y al final lo incorporado. A ese orden se le llama LEGB y explica por qué dos funciones pueden usar el mismo nombre sin chocar.\n\n```python\nmensaje = 'global'\n\ndef mostrar():\n    print(mensaje)\n\nmostrar()\n```\n\n## Leer no es lo mismo que asignar\n\nPuedes leer una variable global desde una función, pero si la asignas dentro, Python la considera local en toda la función. Por eso una línea como `total = total + 1` puede lanzar `UnboundLocalError` cuando existe un `total` global: el lado derecho intenta leer la local antes de crearla.\n\n```python\ndef incrementar():\n    global contador\n    contador += 1\n```\n\n## Modificar el exterior con intención\n\n`global` permite modificar una variable global y `nonlocal` una variable de la función envolvente. Funcionan, pero suelen ocultar dependencias. Preferir parámetros y valores de retorno hace que cada función sea predecible y fácil de probar.",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Por qué falla `total = total + 1` dentro de una función si `total` existe fuera?",
+                  "options": ["Porque los números no se pueden sumar", "Porque la asignación crea una variable local y se lee antes de existir", "Porque global no está permitido en Python", "Porque falta return"],
+                  "answerIndex": 1,
+                  "explanation": "La asignación marca total como local en toda la función; el lado derecho intenta leerla antes de asignarla y provoca UnboundLocalError."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué palabra clave permite modificar una variable de la función que envuelve a otra?",
+                  "answer": "nonlocal",
+                  "explanation": "nonlocal declara que el nombre pertenece a la función envolvente y permite reasignarlo desde la función interna."
+                }
+              ]
+            },
+            {
+              "title": "Lambda y recursión",
+              "contentMarkdown": "## Funciones pequeñas en una línea\n\nUna `lambda` es una función anónima que contiene una sola expresión. Es útil como argumento breve, por ejemplo para indicar cómo ordenar una lista. Si la lógica necesita varias líneas o nombres claros, una función con `def` se entiende mejor.\n\n```python\ndoble = lambda x: x * 2\nprint(doble(5))\n\npersonas = [('Ana', 12), ('Luis', 9)]\npersonas.sort(key=lambda p: p[1])\nprint(personas)\n```\n\n## Una función que se llama a sí misma\n\nLa recursión resuelve un problema reduciéndolo a una versión más pequeña del mismo problema. Toda recursión necesita un caso base que detenga las llamadas y un caso recursivo que se acerque a él. Sin caso base, el programa falla por demasiadas llamadas acumuladas.\n\n```python\ndef factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))\n```\n\n## Pensar en capas\n\nLa recursión brilla en estructuras que se repiten, como árboles o carpetas. Escribir primero el caso base y comprobar que cada llamada reduce el problema evita la mayoría de los errores.",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Cuánto devuelve `factorial(4)` con la función del ejemplo?",
+                  "options": ["4", "12", "24", "120"],
+                  "answerIndex": 2,
+                  "explanation": "4 × 3 × 2 × 1 = 24; el caso base detiene la cadena cuando n llega a 0."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué imprime `print((lambda x: x * 2)(5))`?",
+                  "answer": "10",
+                  "explanation": "La lambda recibe 5 y devuelve 5 por 2; al estar entre paréntesis se llama de inmediato."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Factorial y Fibonacci",
+            "instructions": "Escribe dos funciones recursivas: factorial(n) y fibonacci(n). factorial debe devolver 1 cuando n sea 0; fibonacci debe devolver n cuando n sea menor que 2. Imprime factorial(5) y fibonacci(7), uno por línea.",
+            "starterCode": "def factorial(n):\n    # Caso base y caso recursivo\n    pass\n\ndef fibonacci(n):\n    # Caso base y caso recursivo\n    pass\n",
+            "solutionCode": "def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\ndef fibonacci(n):\n    if n < 2:\n        return n\n    return fibonacci(n - 1) + fibonacci(n - 2)\n\nprint(factorial(5))\nprint(fibonacci(7))\n",
+            "expectedOutput": "120\n13"
+          }
+        }
+      ]
+    },
+    {
+      "key": "py-colecciones",
+      "levels": [
+        {
+          "key": "py-listas",
+          "lessons": [
+            {
+              "title": "Listas que crecen y cambian",
+              "contentMarkdown": "## Una secuencia ordenada\n\nUna lista guarda varios valores en un orden concreto y permite acceder a cada uno por su posición. Los índices empiezan en 0, así que el primer elemento es `lista[0]`. Los índices negativos cuentan desde el final: `lista[-1]` es el último.\n\n```python\nfrutas = ['manzana', 'pera']\nfrutas.append('kiwi')\nfrutas[0] = 'mango'\nprint(frutas)\nprint(frutas[-1])\n```\n\n## Agregar, quitar y buscar\n\n`append` añade al final, `insert` coloca en una posición, `remove` borra por valor y `pop` extrae por índice. El operador `in` responde si un valor está presente. Todos estos métodos modifican la misma lista, no crean otra.\n\n```python\nnumeros = [4, 8]\nnumeros.insert(1, 6)\nnumeros.remove(4)\nprint(numeros)\nprint(6 in numeros)\n```\n\n## Ordenar con intención\n\n`sort()` ordena la lista original y devuelve `None`; `sorted()` devuelve una lista nueva. Confundirlos es un error clásico: si guardas el resultado de `sort()` obtienes `None`. Elige según quieras conservar o no el orden anterior.",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué imprime este código?\n\n```python\nlista = [10, 20, 30]\nlista.append(40)\nprint(len(lista))\n```",
+                  "options": ["3", "4", "40", "Error"],
+                  "answerIndex": 1,
+                  "explanation": "La lista empieza con tres elementos y append agrega uno más, por eso len devuelve 4."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué método agrega un elemento al final de una lista?",
+                  "answer": "append",
+                  "explanation": "append recibe un valor y lo coloca al final, modificando la lista en su lugar."
+                }
+              ]
+            },
+            {
+              "title": "Tuplas y slicing",
+              "contentMarkdown": "## Cortar secuencias\n\nEl slicing extrae una porción con la forma `secuencia[inicio:fin:paso]`. El inicio se incluye y el fin se excluye. Si omites un extremo, Python usa el principio o el final. Un paso negativo recorre al revés.\n\n```python\nletras = ['a', 'b', 'c', 'd', 'e']\nprint(letras[1:4])\nprint(letras[:2])\nprint(letras[::-1])\n```\n\n## Tuplas: datos que no cambian\n\nUna tupla es una secuencia inmutable. Sirve para representar un registro fijo, como un punto o una fecha, y para devolver varios valores desde una función. Al no poder modificarse, es segura de compartir y ligeramente más ligera que una lista.\n\n```python\npunto = (3, 5)\nx, y = punto\nprint(x + y)\n```\n\n## Elegir la estructura\n\nSi los datos crecen o cambian, usa una lista. Si representan una unidad que no debe alterarse, usa una tupla. El desempaquetado `x, y = punto` comunica que ambos valores van juntos y evita índices sueltos.\n\n```python\ncoordenadas = [(1, 2), (3, 4)]\nfor x, y in coordenadas:\n    print(x * y)\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué devuelve `[10, 20, 30, 40][1:3]`?",
+                  "options": ["[10, 20]", "[20, 30]", "[20, 30, 40]", "[30, 40]"],
+                  "answerIndex": 1,
+                  "explanation": "El slice incluye el índice 1 y excluye el 3, así que toma los elementos 20 y 30."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Cuántos elementos devuelve `[0, 1, 2, 3, 4, 5][::2]`?",
+                  "answer": "3",
+                  "explanation": "El paso 2 toma 0, 2 y 4: tres elementos en total."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Promedio y extremos",
+            "instructions": "Con la lista notas = [8, 6, 10, 7, 9], calcula el promedio dividiendo la suma entre la cantidad. Imprime la nota mínima, la máxima y el promedio con un decimal, en ese orden y con las etiquetas Minima, Maxima y Promedio.",
+            "starterCode": "notas = [8, 6, 10, 7, 9]\n# Calcula y muestra los resultados\n",
+            "solutionCode": "notas = [8, 6, 10, 7, 9]\npromedio = sum(notas) / len(notas)\nprint(f'Minima: {min(notas)}')\nprint(f'Maxima: {max(notas)}')\nprint(f'Promedio: {promedio:.1f}')\n",
+            "expectedOutput": "Minima: 6\nMaxima: 10\nPromedio: 8.0"
+          }
+        },
+        {
+          "key": "py-diccionarios",
+          "lessons": [
+            {
+              "title": "Diccionarios: buscar por clave",
+              "contentMarkdown": "## Un mapa de claves a valores\n\nUn diccionario asocia una clave con un valor. En lugar de recordar una posición, pides el dato por su nombre. Las claves deben ser únicas e inmutables, como texto o números. Es la estructura natural para fichas, configuraciones y conteos.\n\n```python\nedades = {'Ana': 12, 'Luis': 15}\nprint(edades['Ana'])\nedades['Mia'] = 9\nprint(edades)\n```\n\n## Evitar el KeyError\n\nAcceder a una clave inexistente con corchetes lanza `KeyError`. El método `get` permite indicar un valor por defecto y comprobar con calma si la clave existe. Para saber si está, usa `in` sobre las claves.\n\n```python\nedades = {'Ana': 12}\nprint(edades.get('Mia', 0))\nprint('Ana' in edades)\n```\n\n## Contar con get\n\nEl patrón de conteo usa `get(clave, 0) + 1`: si la clave no existe empieza en cero y si existe suma uno. Con `items()` recorres pares de clave y valor para imprimir, filtrar o transformar.\n\n```python\nconteo = {}\nfor letra in 'banana':\n    conteo[letra] = conteo.get(letra, 0) + 1\nprint(conteo)\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "Con `edades = {'Ana': 12}`, ¿qué imprime `print(edades.get('Mia', 0))`?",
+                  "options": ["None", "0", "KeyError", "Mia"],
+                  "answerIndex": 1,
+                  "explanation": "get devuelve el valor por defecto indicado, 0, cuando la clave no existe, sin lanzar excepción."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué método del diccionario devuelve un valor por defecto si la clave no existe?",
+                  "answer": "get",
+                  "explanation": "get recibe la clave y opcionalmente un valor por defecto, y evita el KeyError de los corchetes."
+                }
+              ]
+            },
+            {
+              "title": "Conjuntos que no repiten",
+              "contentMarkdown": "## Sin duplicados por diseño\n\nUn conjunto (`set`) guarda elementos únicos y sin orden garantizado. Al crear uno, los repetidos desaparecen. Es la herramienta indicada para eliminar duplicados y para comprobar pertenencia de forma muy rápida.\n\n```python\nvisitas = ['ana', 'luis', 'ana']\nunicos = set(visitas)\nprint(unicos)\nprint(len(unicos))\n```\n\n## Operaciones de conjuntos\n\nLa unión `|` reúne todos los elementos, la intersección `&` conserva solo los comunes y la diferencia `-` quita los del segundo conjunto. Estas operaciones expresan ideas matemáticas sin escribir bucles manuales.\n\n```python\na = {1, 2, 3}\nb = {2, 3, 4}\nprint(a & b)\nprint(a | b)\nprint(a - b)\n```\n\n## Cuándo elegirlo\n\nSi solo necesitas saber si algo está o no, y no te importa el orden ni las repeticiones, un conjunto suele ser la mejor opción. `add` agrega un elemento y `in` comprueba pertenencia. Para pares clave-valor, en cambio, usa un diccionario.\n\n```python\netiquetas = {'python', 'datos'}\netiquetas.add('curso')\nprint('python' in etiquetas)\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué imprime `print(len({1, 1, 2, 3, 3}))`?",
+                  "options": ["5", "3", "2", "Error"],
+                  "answerIndex": 1,
+                  "explanation": "El conjunto elimina los duplicados al construirse, así que quedan los valores 1, 2 y 3."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué operador devuelve solo los elementos comunes a dos conjuntos?",
+                  "answer": "&",
+                  "explanation": "El operador & calcula la intersección, es decir, los elementos presentes en ambos conjuntos."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Contador de palabras",
+            "instructions": "Divide el texto 'sol luna sol mar luna sol' en palabras y cuenta cuántas veces aparece cada una usando un diccionario. Imprime cada palabra en orden alfabético con el formato palabra: cantidad.",
+            "starterCode": "texto = 'sol luna sol mar luna sol'\nconteo = {}\n# Cuenta las palabras y muestra el resultado ordenado\n",
+            "solutionCode": "texto = 'sol luna sol mar luna sol'\nconteo = {}\nfor palabra in texto.split():\n    conteo[palabra] = conteo.get(palabra, 0) + 1\nfor palabra in sorted(conteo):\n    print(f'{palabra}: {conteo[palabra]}')\n",
+            "expectedOutput": "luna: 2\nmar: 1\nsol: 3"
+          }
+        }
+      ]
+    },
+    {
+      "key": "py-texto",
+      "levels": [
+        {
+          "key": "py-strings",
+          "lessons": [
+            {
+              "title": "Métodos de texto",
+              "contentMarkdown": "## El texto es inmutable\n\nUna cadena no cambia: cada método devuelve una cadena nueva. Por eso `mensaje.upper()` no modifica `mensaje`; hay que guardar el resultado. Entender esto evita perder transformaciones por el camino.\n\n```python\nmensaje = 'hola'\nmayusculas = mensaje.upper()\nprint(mensaje)\nprint(mayusculas)\n```\n\n## Limpiar y transformar\n\n`strip()` quita espacios de los extremos, `replace()` sustituye fragmentos y `lower()` unifica mayúsculas y minúsculas. Los métodos se pueden encadenar porque cada uno devuelve una cadena nueva, lo que permite expresar una limpieza completa en una línea.\n\n```python\nentrada = '  Hola Mundo  '\nprint(entrada.strip().lower())\nprint(entrada.strip().replace('Mundo', 'Python'))\n```\n\n## Separar y unir\n\n`split()` corta por un separador y produce una lista; `join()` hace lo contrario y une una lista con un separador. Este par resuelve muchos problemas de CSV, rutas y palabras. `startswith` y `endswith` comprueban extremos sin cortar manualmente.\n\n```python\npartes = 'ana,luis,mia'.split(',')\nprint(partes)\nprint(' | '.join(partes))\nprint('ana'.startswith('a'))\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué devuelve `'Hola'.lower()`?",
+                  "options": ["Hola", "hola", "HOLA", "None"],
+                  "answerIndex": 1,
+                  "explanation": "lower devuelve una nueva cadena con todas las letras en minúscula; la original no cambia."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué devuelve `'  hola  '.strip()`?",
+                  "answer": "hola",
+                  "explanation": "strip elimina los espacios de ambos extremos y deja solo el texto interior."
+                }
+              ]
+            },
+            {
+              "title": "f-strings y formato",
+              "contentMarkdown": "## Insertar valores con claridad\n\nUn f-string evalúa las expresiones entre llaves y las coloca dentro del texto. Puedes llamar funciones, hacer cuentas o acceder a índices sin convertir manualmente. El mensaje final se lee casi como una plantilla.\n\n```python\nnombre = 'Nova'\nnivel = 3\nprint(f'{nombre} tiene nivel {nivel} y el doble es {nivel * 2}')\n```\n\n## Dar formato a los números\n\nDespués de dos puntos se escribe una especificación de formato. `.2f` fija dos decimales, `03d` rellena con ceros hasta tres dígitos y `,` agrega separadores de miles. Esto es esencial para precios, medidas e informes.\n\n```python\nprecio = 1234.5\nprint(f'Total: {precio:.2f}')\nprint(f'Código: {42:03d}')\nprint(f'Gran total: {precio:,.1f}')\n```\n\n## Alinear y depurar\n\nLos anchos como `>8` alinean a la derecha y `<8` a la izquierda, útil para tablas. Además, un `=` después de la expresión muestra el nombre y el valor, una ayuda rápida mientras depuras.\n\n```python\nprint(f'{'sol':>6}|')\nprint(f'{precio=}')\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué imprime `print(f'{3.14159:.2f}')`?",
+                  "options": ["3.1", "3.14", "3.14159", "314"],
+                  "answerIndex": 1,
+                  "explanation": "La especificación .2f redondea a dos decimales y produce 3.14."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué imprime `print(f'{42:03d}')`?",
+                  "answer": "042",
+                  "explanation": "03d pide tres dígitos y rellena con ceros a la izquierda, así que 42 se muestra como 042."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Normalizador de nombres",
+            "instructions": "Limpia el texto '  ana maria lopez  ', sepáralo en palabras, pon en mayúscula la primera letra de cada una y vuelve a unirlas con espacios. Imprime el nombre normalizado y, en otra línea, la cantidad de palabras.",
+            "starterCode": "nombre = '  ana maria lopez  '\n# Normaliza el nombre y muestra el resultado\n",
+            "solutionCode": "nombre = '  ana maria lopez  '\nlimpio = nombre.strip()\npartes = limpio.split()\npartes = [p.capitalize() for p in partes]\nprint(' '.join(partes))\nprint(len(partes))\n",
+            "expectedOutput": "Ana Maria Lopez\n3"
+          }
+        },
+        {
+          "key": "py-regex",
+          "lessons": [
+            {
+              "title": "Buscar patrones en texto",
+              "contentMarkdown": "## Un lenguaje para describir texto\n\nUna expresión regular describe un patrón: dígitos, letras, espacios o combinaciones. El módulo `re` permite buscarlo dentro de una cadena. Escribe los patrones como cadenas crudas, con `r` delante, para que las barras invertidas lleguen intactas al motor de regex.\n\n```python\nimport re\n\ntexto = 'pedido 42 y pedido 103'\nprint(re.findall(r'\\d+', texto))\nprint(re.search(r'\\d+', texto).group())\n```\n\n## Las piezas básicas\n\n`\\d` representa un dígito, `\\w` una letra, número o guion bajo, y `\\s` un espacio. Los cuantificadores `+`, `*` y `?` indican una o más, cero o más, y cero o una repetición. Los corchetes agrupan opciones, como `[aeiou]`.\n\n```python\nprint(re.findall(r'\\w+', 'hola mundo'))\nprint(re.findall(r'[aeiou]', 'murcielago'))\n```\n\n## Anclar y distinguir\n\n`^` exige el inicio y `$` el final. `search` busca en cualquier posición, mientras `match` solo revisa el comienzo. Elegir bien evita validar texto a medias.\n\n```python\nprint(bool(re.match(r'^\\d+$', '123')))\nprint(bool(re.match(r'^\\d+$', '12a')))\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué devuelve `re.findall(r'\\d+', 'a1b22')`?",
+                  "options": ["['1', '22']", "['a', 'b']", "[1, 22]", "['122']"],
+                  "answerIndex": 0,
+                  "explanation": "findall devuelve una lista de cadenas con cada coincidencia de uno o más dígitos: 1 y 22."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué símbolo ancla un patrón al inicio de la cadena?",
+                  "answer": "^",
+                  "explanation": "El circunflejo ^ exige que la coincidencia comience al inicio del texto analizado."
+                }
+              ]
+            },
+            {
+              "title": "Grupos y reemplazo",
+              "contentMarkdown": "## Capturar partes del patrón\n\nLos paréntesis crean grupos. Cada grupo se puede recuperar por su número con `group(1)`, `group(2)` y así sucesivamente. Esto permite extraer datos de una fecha, un correo o una línea de registro sin cortar a ciegas.\n\n```python\nimport re\n\nfecha = '2026-12-01'\nm = re.search(r'(\\d{4})-(\\d{2})-(\\d{2})', fecha)\nprint(m.group(1))\nprint(m.group(2) + '/' + m.group(3))\n```\n\n## Reemplazar con estructura\n\n`re.sub` sustituye todas las coincidencias. En el reemplazo puedes referenciar grupos con `\\1`, `\\2`, lo que permite reordenar información. También puedes pasar una función para calcular cada reemplazo.\n\n```python\ntexto = 'Ana 12, Luis 9'\nprint(re.sub(r'(\\w+) (\\d+)', r'\\2: \\1', texto))\n```\n\n## Compilar y validar\n\n`re.compile` prepara un patrón para reutilizarlo muchas veces. Para validar una cadena completa conviene usar anclas o `fullmatch`, porque una coincidencia parcial no garantiza que el dato sea correcto.\n\n```python\npatron = re.compile(r'[a-z]+@[a-z]+\\.com')\nprint(bool(patron.fullmatch('ana@mail.com')))\n```",
+              "challenges": [
+                {
+                  "type": "multiple_choice",
+                  "question": "¿Qué imprime el ejemplo de `re.sub` sobre 'Ana 12, Luis 9'?",
+                  "options": ["Ana 12, Luis 9", "12: Ana, 9: Luis", "Ana: 12, Luis: 9", "Error de sintaxis"],
+                  "answerIndex": 1,
+                  "explanation": "El patrón captura nombre y número; el reemplazo invierte el orden y coloca primero el grupo 2."
+                },
+                {
+                  "type": "code_fill",
+                  "question": "¿Qué función de `re` sustituye coincidencias por un texto nuevo?",
+                  "answer": "sub",
+                  "explanation": "re.sub recibe el patrón, el reemplazo y el texto, y devuelve el texto con las sustituciones aplicadas."
+                }
+              ]
+            }
+          ],
+          "lab": {
+            "title": "Laboratorio: Extraer correos",
+            "instructions": "Busca todos los correos del texto dado con una expresión regular. Imprime primero la cantidad encontrada y después cada correo en su propia línea, en el mismo orden en que aparecen.",
+            "starterCode": "import re\n\ntexto = 'Escribe a ana@mail.com o a luis@escuela.org hoy'\n# Encuentra e imprime los correos\n",
+            "solutionCode": "import re\n\ntexto = 'Escribe a ana@mail.com o a luis@escuela.org hoy'\npatron = r'[\\w.]+@[\\w.]+\\.\\w+'\ncorreos = re.findall(patron, texto)\nprint(len(correos))\nfor correo in correos:\n    print(correo)\n",
+            "expectedOutput": "2\nana@mail.com\nluis@escuela.org"
+          }
+        }
+      ]
+    },
+__CONTINUE__

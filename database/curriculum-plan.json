@@ -1,0 +1,332 @@
+[
+  {
+    "key": "cs-fundamentos",
+    "language": "csharp",
+    "title": "Fundamentos y tipos",
+    "description": "Variables, tipos, operadores y la consola: la base de todo programa en C#.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-variables", "title": "Variables y tipos", "description": "Guarda datos en cajas tipadas y descubre qué puede contener cada una." },
+      { "key": "cs-numeros-texto", "title": "Números, texto y consola", "description": "Opera con números, combina texto y muestra resultados en la consola." }
+    ]
+  },
+  {
+    "key": "cs-control",
+    "language": "csharp",
+    "title": "Control de flujo",
+    "description": "Toma decisiones y repite acciones con if, switch, for, while y break.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-decisiones", "title": "Decisiones y switch", "description": "Elige caminos con condiciones y organiza opciones con switch." },
+      { "key": "cs-bucles", "title": "Bucles y saltos", "description": "Repite código con for y while, y controla el flujo con break y continue." }
+    ]
+  },
+  {
+    "key": "cs-metodos",
+    "language": "csharp",
+    "title": "Métodos y recursión",
+    "description": "Divide problemas en acciones reutilizables, recibe parámetros y devuelve resultados.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-metodos-parametros", "title": "Métodos y parámetros", "description": "Crea métodos con parámetros, valores por defecto y retorno." },
+      { "key": "cs-recursion", "title": "Sobrecarga, ref/out y recursión", "description": "Explora firmas múltiples, parámetros por referencia y funciones que se llaman a sí mismas." }
+    ]
+  },
+  {
+    "key": "cs-colecciones",
+    "language": "csharp",
+    "title": "Arrays y colecciones",
+    "description": "Guarda muchos datos y elige la estructura adecuada para cada problema.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-arrays-list", "title": "Arrays y List", "description": "Recorre arrays y listas, añade elementos y calcula sobre colecciones." },
+      { "key": "cs-diccionarios", "title": "Diccionarios y conjuntos", "description": "Busca por clave con Dictionary y evita duplicados con HashSet." }
+    ]
+  },
+  {
+    "key": "cs-texto",
+    "language": "csharp",
+    "title": "Texto y fechas",
+    "description": "Procesa cadenas, construye texto eficiente y trabaja con fechas y formatos.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-strings", "title": "Strings y StringBuilder", "description": "Recorre, corta y transforma texto; construye cadenas largas sin desperdiciar memoria." },
+      { "key": "cs-fechas", "title": "Fechas, formatos y cultura", "description": "Calcula diferencias, formatea fechas y usa la cultura correcta." }
+    ]
+  },
+  {
+    "key": "cs-poo",
+    "language": "csharp",
+    "title": "POO: clases y objetos",
+    "description": "Modela el mundo con clases, objetos, constructores y propiedades encapsuladas.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-clases", "title": "Clases, campos y constructores", "description": "Crea moldes, instancia objetos y controla su estado inicial." },
+      { "key": "cs-propiedades", "title": "Propiedades y encapsulación", "description": "Protege datos con propiedades, modificadores de acceso y validaciones." }
+    ]
+  },
+  {
+    "key": "cs-poo-avanzada",
+    "language": "csharp",
+    "title": "POO avanzada",
+    "description": "Comparte comportamiento con herencia, contratos con interfaces y polimorfismo.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-herencia", "title": "Herencia y polimorfismo", "description": "Deriva clases, sobrescribe métodos y trata objetos por su tipo base." },
+      { "key": "cs-interfaces", "title": "Interfaces y clases abstractas", "description": "Define contratos, comparte código base y programa contra abstracciones." }
+    ]
+  },
+  {
+    "key": "cs-genericos",
+    "language": "csharp",
+    "title": "Genéricos y delegates",
+    "description": "Escribe código reutilizable con tipos genéricos y funciones como valores.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-genericos-restricciones", "title": "Genéricos y restricciones", "description": "Crea clases y métodos genéricos y limita los tipos con where." },
+      { "key": "cs-delegates", "title": "Delegates, eventos y lambdas", "description": "Pasa comportamiento como parámetro y reacciona a eventos." }
+    ]
+  },
+  {
+    "key": "cs-linq",
+    "language": "csharp",
+    "title": "LINQ y colecciones avanzadas",
+    "description": "Consulta colecciones con expresiones declarativas y métodos de extensión.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-linq-esencial", "title": "LINQ esencial", "description": "Filtra, transforma, ordena y agrupa datos con LINQ." },
+      { "key": "cs-linq-avanzado", "title": "Extensiones, yield y expresiones", "description": "Crea métodos de extensión, secuencias perezosas y consultas componibles." }
+    ]
+  },
+  {
+    "key": "cs-errores",
+    "language": "csharp",
+    "title": "Errores y recursos",
+    "description": "Maneja fallos con excepciones y libera recursos de forma segura.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-excepciones", "title": "Excepciones", "description": "Lanza, captura y propaga errores con intención." },
+      { "key": "cs-idisposable", "title": "IDisposable y using", "description": "Libera archivos, conexiones y recursos con using y finally." }
+    ]
+  },
+  {
+    "key": "cs-archivos",
+    "language": "csharp",
+    "title": "Archivos y datos",
+    "description": "Lee y escribe archivos, procesa rutas y guarda datos estructurados.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-archivos-streams", "title": "Archivos y streams", "description": "Lee, escribe y recorre archivos con File y StreamReader." },
+      { "key": "cs-json", "title": "JSON y serialización", "description": "Convierte objetos a texto y reconstruye datos desde JSON." }
+    ]
+  },
+  {
+    "key": "cs-async",
+    "language": "csharp",
+    "title": "Async y concurrencia",
+    "description": "Trabaja con tareas, espera sin bloquear y controla operaciones concurrentes.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-tasks", "title": "Task y async/await", "description": "Inicia tareas, espera resultados y entiende el flujo asíncrono." },
+      { "key": "cs-paralelismo", "title": "Cancelación y paralelismo", "description": "Cancela tareas, ejecuta trabajo en paralelo y protege estado compartido." }
+    ]
+  },
+  {
+    "key": "cs-calidad",
+    "language": "csharp",
+    "title": "Pruebas y calidad",
+    "description": "Depura, prueba y refactoriza código para que sea correcto y mantenible.",
+    "kind": "language",
+    "levels": [
+      { "key": "cs-pruebas", "title": "Debug, asserts y pruebas", "description": "Encuentra errores, escribe aserciones y diseña pruebas unitarias." },
+      { "key": "cs-solid", "title": "SOLID, patrones y refactor", "description": "Aplica principios de diseño y patrones para mejorar código real." }
+    ]
+  },
+  {
+    "key": "cs-hexagonal",
+    "language": "csharp",
+    "title": "C# + Arquitectura Hexagonal",
+    "description": "Puertos, adaptadores y casos de uso para proteger el dominio.",
+    "kind": "architecture",
+    "levels": [
+      { "key": "cs-hex-puertos", "title": "Puertos y adaptadores", "description": "El dominio vive dentro; los adaptadores conectan con el exterior." },
+      { "key": "cs-hex-casos", "title": "Casos de uso y pruebas", "description": "Orquesta el dominio y pruébalo sin base de datos." }
+    ]
+  },
+  {
+    "key": "cs-clean",
+    "language": "csharp",
+    "title": "C# + Clean Architecture",
+    "description": "Entidades, casos de uso y la regla de dependencia.",
+    "kind": "architecture",
+    "levels": [
+      { "key": "cs-clean-dependencias", "title": "Reglas de dependencia", "description": "Las dependencias apuntan hacia el dominio." },
+      { "key": "cs-clean-composicion", "title": "Adaptadores y composición", "description": "Conecta controladores, repositorios y arranca la app." }
+    ]
+  },
+  {
+    "key": "py-fundamentos",
+    "language": "python",
+    "title": "Fundamentos y tipos",
+    "description": "Variables, tipos, operadores y print: la base de todo programa en Python.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-variables", "title": "Variables y tipos", "description": "Guarda datos sin declarar tipo y descubre qué puede contener cada valor." },
+      { "key": "py-numeros-texto", "title": "Números, texto y print", "description": "Opera con números, combina texto y muestra resultados." }
+    ]
+  },
+  {
+    "key": "py-control",
+    "language": "python",
+    "title": "Control de flujo",
+    "description": "Toma decisiones y repite acciones con if, match, for y while.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-decisiones", "title": "Decisiones y match", "description": "Elige caminos con condiciones y patrones." },
+      { "key": "py-bucles", "title": "Bucles y range", "description": "Repite código, recorre secuencias y controla el flujo." }
+    ]
+  },
+  {
+    "key": "py-funciones",
+    "language": "python",
+    "title": "Funciones",
+    "description": "Divide problemas en funciones reutilizables con parámetros flexibles.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-funciones-parametros", "title": "Funciones y parámetros", "description": "Define funciones con argumentos posicionales, por nombre y por defecto." },
+      { "key": "py-scope", "title": "Scope, lambda y recursión", "description": "Entiende dónde viven las variables y escribe funciones que se llaman a sí mismas." }
+    ]
+  },
+  {
+    "key": "py-colecciones",
+    "language": "python",
+    "title": "Colecciones",
+    "description": "Elige listas, tuplas, diccionarios o conjuntos para cada problema.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-listas", "title": "Listas, tuplas y slicing", "description": "Indexa, corta y transforma secuencias." },
+      { "key": "py-diccionarios", "title": "Diccionarios y conjuntos", "description": "Busca por clave, agrupa datos y elimina duplicados." }
+    ]
+  },
+  {
+    "key": "py-texto",
+    "language": "python",
+    "title": "Texto y formato",
+    "description": "Procesa cadenas, formatea mensajes y extrae patrones con expresiones regulares.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-strings", "title": "Strings y f-strings", "description": "Recorre, corta y formatea texto con las herramientas de Python." },
+      { "key": "py-regex", "title": "Regex y procesamiento", "description": "Encuentra, valida y reemplaza patrones en texto." }
+    ]
+  },
+  {
+    "key": "py-poo",
+    "language": "python",
+    "title": "POO: clases",
+    "description": "Modela el mundo con clases, objetos, atributos y métodos especiales.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-clases", "title": "Clases, atributos y métodos", "description": "Crea moldes, instancia objetos y controla su estado." },
+      { "key": "py-dunder", "title": "Properties y dunder methods", "description": "Protege datos y personaliza el comportamiento de tus objetos." }
+    ]
+  },
+  {
+    "key": "py-herencia",
+    "language": "python",
+    "title": "Herencia y composición",
+    "description": "Comparte comportamiento, define contratos y compón objetos.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-herencia-mro", "title": "Herencia y MRO", "description": "Deriva clases, sobrescribe métodos y entiende el orden de resolución." },
+      { "key": "py-protocols", "title": "Abstractas, protocols y composición", "description": "Programa contra interfaces y combina piezas pequeñas." }
+    ]
+  },
+  {
+    "key": "py-errores",
+    "language": "python",
+    "title": "Errores y contexto",
+    "description": "Maneja fallos con excepciones y administra recursos con context managers.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-excepciones", "title": "Excepciones", "description": "Lanza, captura y propaga errores con intención." },
+      { "key": "py-context", "title": "Context managers y logging", "description": "Abre recursos de forma segura y registra lo que ocurre." }
+    ]
+  },
+  {
+    "key": "py-archivos",
+    "language": "python",
+    "title": "Archivos y datos",
+    "description": "Lee y escribe archivos, procesa rutas y guarda datos estructurados.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-pathlib", "title": "Archivos y pathlib", "description": "Lee, escribe y recorre archivos con rutas portables." },
+      { "key": "py-csv-json", "title": "CSV y JSON", "description": "Convierte datos entre texto, tablas y objetos." }
+    ]
+  },
+  {
+    "key": "py-iteradores",
+    "language": "python",
+    "title": "Iteradores y generadores",
+    "description": "Procesa secuencias de forma perezosa y eficiente.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-yield", "title": "Iteradores y yield", "description": "Crea secuencias propias y entiende el protocolo de iteración." },
+      { "key": "py-itertools", "title": "itertools y comprehensions", "description": "Combina, filtra y transforma datos en una sola expresión." }
+    ]
+  },
+  {
+    "key": "py-decoradores",
+    "language": "python",
+    "title": "Decoradores y cierres",
+    "description": "Envuelve funciones y recuerda estado con closures.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-closures", "title": "Closures y decoradores", "description": "Crea funciones que recuerdan su entorno y envuelven comportamiento." },
+      { "key": "py-functools", "title": "functools y caching", "description": "Usa herramientas de la biblioteca estándar para componer funciones." }
+    ]
+  },
+  {
+    "key": "py-tipado",
+    "language": "python",
+    "title": "Tipado y calidad",
+    "description": "Anota tipos, usa dataclasses y prueba tu código como un profesional.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-typing", "title": "Typing y dataclasses", "description": "Describe datos con tipos y genera clases útiles automáticamente." },
+      { "key": "py-pruebas", "title": "Pruebas, venv y packaging", "description": "Aísla dependencias, escribe pruebas y prepara tu proyecto." }
+    ]
+  },
+  {
+    "key": "py-async",
+    "language": "python",
+    "title": "Async y concurrencia",
+    "description": "Ejecuta trabajo concurrente con asyncio, threads y procesos.",
+    "kind": "language",
+    "levels": [
+      { "key": "py-asyncio", "title": "asyncio", "description": "Crea corrutinas, tareas y espera operaciones sin bloquear." },
+      { "key": "py-concurrencia", "title": "Threads, procesos y colas", "description": "Elige el modelo de concurrencia adecuado y comunica tareas." }
+    ]
+  },
+  {
+    "key": "py-hexagonal",
+    "language": "python",
+    "title": "Python + Arquitectura Hexagonal",
+    "description": "Protocolos, adaptadores y casos de uso en Python.",
+    "kind": "architecture",
+    "levels": [
+      { "key": "py-hex-puertos", "title": "Puertos y adaptadores", "description": "El dominio vive dentro; los adaptadores conectan con el exterior." },
+      { "key": "py-hex-casos", "title": "Casos de uso y pruebas", "description": "Orquesta el dominio y pruébalo sin base de datos." }
+    ]
+  },
+  {
+    "key": "py-clean",
+    "language": "python",
+    "title": "Python + Clean Architecture",
+    "description": "Entidades, reglas de dependencia y composición.",
+    "kind": "architecture",
+    "levels": [
+      { "key": "py-clean-dependencias", "title": "Reglas de dependencia", "description": "Las dependencias apuntan hacia el dominio." },
+      { "key": "py-clean-composicion", "title": "Adaptadores y composición", "description": "Conecta controladores, repositorios y arranca la app." }
+    ]
+  }
+]

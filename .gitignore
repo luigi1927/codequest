@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+.angular/
+out-tsc/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Herramientas locales (JDK portátil, binarios)
+.tools/
+
+# Cachés y temporales
+.lab-cache.json
+*.log
+npm-debug.log*
+coverage/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
