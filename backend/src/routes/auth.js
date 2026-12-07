@@ -17,13 +17,17 @@ function normalizeRecoveryKey(value) {
   return String(value ?? '').trim().toUpperCase();
 }
 
+function isValidUsername(value) {
+  return /^[\p{L}\p{N}_]{3,40}$/u.test(String(value ?? '').trim());
+}
+
 authRouter.post('/register', async (req, res) => {
   const username = String(req.body?.username ?? '').trim();
   const email = String(req.body?.email ?? '').trim().toLowerCase();
   const password = String(req.body?.password ?? '');
 
-  if (!/^[a-zA-Z0-9_]{3,40}$/.test(username)) {
-    return res.status(400).json({ error: 'El usuario debe tener entre 3 y 40 caracteres (letras, números o _)' });
+  if (!isValidUsername(username)) {
+    return res.status(400).json({ error: 'El usuario debe tener entre 3 y 40 caracteres: letras, números, _ o acentos.' });
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return res.status(400).json({ error: 'Email inválido' });
