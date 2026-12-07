@@ -1,4 +1,13 @@
-export const API_URL = 'http://localhost:3000';
+// En desarrollo el frontend corre en :4200 y la API en :3000.
+// En producción Express sirve el build y la API en el mismo origen.
+function resolveApiUrl(): string {
+  if (typeof window === 'undefined') return 'http://localhost:3000';
+  const { hostname, port, origin } = window.location;
+  const isLocalDev = (hostname === 'localhost' || hostname === '127.0.0.1') && port === '4200';
+  return isLocalDev ? 'http://localhost:3000' : origin;
+}
+
+export const API_URL = resolveApiUrl();
 
 export type LevelStatus = 'locked' | 'available' | 'completed';
 export type Architecture = 'hexagonal' | 'clean' | null;

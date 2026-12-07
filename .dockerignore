@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.angular
+**/.angular
+.git
+.gitignore
+.tools
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+coverage

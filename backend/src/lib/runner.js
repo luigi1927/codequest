@@ -14,10 +14,16 @@ const COMPILE_TIMEOUT_MS = 15_000;
 const MAX_CODE_LENGTH = 20_000;
 const MAX_OUTPUT = 12_000;
 
+const IS_WINDOWS = process.platform === 'win32';
+const EXE = IS_WINDOWS ? '.exe' : '';
+const PATH_SEP = IS_WINDOWS ? ';' : ':';
+
 const CSC_CANDIDATES = [
   process.env.CSC_BIN,
-  'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe',
-  'C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe',
+  IS_WINDOWS ? 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe' : null,
+  IS_WINDOWS ? 'C:\\Windows\\Microsoft.NET\\Framework\\v4.0.30319\\csc.exe' : null,
+  '/usr/bin/mcs',
+  '/usr/local/bin/mcs',
 ].filter(Boolean);
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -25,14 +31,28 @@ const TOOLS_DIR = path.join(REPO_ROOT, '.tools');
 
 function findJdk() {
   if (process.env.JAVA_HOME) {
-    const javacPath = path.join(process.env.JAVA_HOME, 'bin', 'javac.exe');
+    const javacPath = path.join(process.env.JAVA_HOME, 'bin', `javac${EXE}`);
     if (existsSync(javacPath)) return process.env.JAVA_HOME;
+  }
+  if (!IS_WINDOWS) {
+    const systemJdks = ['/usr/lib/jvm'];
+    for (const root of systemJdks) {
+      try {
+        const found = readdirSync(root, { withFileTypes: true })
+          .filter((entry) => entry.isDirectory())
+          .map((entry) => path.join(root, entry.name))
+          .find((dir) => existsSync(path.join(dir, 'bin', 'javac')));
+        if (found) return found;
+      } catch {
+        // Sin JDK del sistema.
+      }
+    }
   }
   try {
     const local = readdirSync(TOOLS_DIR, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && entry.name.startsWith('jdk-'))
       .map((entry) => path.join(TOOLS_DIR, entry.name))
-      .find((dir) => existsSync(path.join(dir, 'bin', 'javac.exe')));
+      .find((dir) => existsSync(path.join(dir, 'bin', `javac${EXE}`)));
     if (local) return local;
   } catch {
     // Sin carpeta .tools: se intenta el JDK del sistema.
@@ -129,12 +149,13 @@ function run(command, args, options) {
 
 async function runPython(code, workdir) {
   await writeFile(path.join(workdir, 'main.py'), code, 'utf8');
-  return run(process.env.PYTHON_BIN || 'python', ['-I', '-X', 'utf8', '-u', 'main.py'], {
+  const python = process.env.PYTHON_BIN || (IS_WINDOWS ? 'python' : 'python3');
+  return run(python, ['-I', '-X', 'utf8', '-u', 'main.py'], {
     cwd: workdir,
     timeout: RUN_TIMEOUT_MS,
     env: {
       PATH: process.env.PATH,
-      SystemRoot: process.env.SystemRoot,
+      ...(IS_WINDOWS ? { SystemRoot: process.env.SystemRoot } : {}),
       TEMP: workdir,
       TMP: workdir,
       PYTHONIOENCODING: 'utf-8',
@@ -148,26 +169,40 @@ async function runCsharp(code, workdir) {
   if (!compiler) {
     return {
       stdout: '',
-      stderr: 'No se encontró el compilador de C# (csc.exe) en esta máquina.',
+      stderr: 'No se encontró el compilador de C# (csc.exe o mcs) en esta máquina.',
       timedOut: false,
       compileFailed: true,
     };
   }
 
   await writeFile(path.join(workdir, 'Program.cs'), code, 'utf8');
-  const exe = path.join(workdir, 'program.exe');
-  const compile = await run(
-    compiler,
-    [
-      '/nologo',
-      '/target:exe',
-      `/out:${exe}`,
-      '/codepage:65001',
-      '/r:System.Web.Extensions.dll',
-      'Program.cs',
-    ],
-    { cwd: workdir, timeout: COMPILE_TIMEOUT_MS, env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot } },
-  );
+  const exe = path.join(workdir, `program${EXE}`);
+
+  const compileArgs = IS_WINDOWS
+    ? [
+        '/nologo',
+        '/target:exe',
+        `/out:${exe}`,
+        '/codepage:65001',
+        '/r:System.Web.Extensions.dll',
+        'Program.cs',
+      ]
+    : [
+        '-nologo',
+        `-out:${exe}`,
+        '-codepage:65001',
+        '-r:System.Web.Extensions.dll',
+        'Program.cs',
+      ];
+
+  const compile = await run(compiler, compileArgs, {
+    cwd: workdir,
+    timeout: COMPILE_TIMEOUT_MS,
+    env: {
+      PATH: process.env.PATH,
+      ...(IS_WINDOWS ? { SystemRoot: process.env.SystemRoot } : {}),
+    },
+  });
 
   if (!existsSync(exe)) {
     return {
@@ -178,13 +213,21 @@ async function runCsharp(code, workdir) {
     };
   }
 
-  // chcp 65001 hace que la consola de .NET escriba UTF-8 aunque el programa
-  // no configure Console.OutputEncoding.
-  return run('cmd.exe', ['/d', '/s', '/c', `chcp 65001>nul & "${exe}"`], {
+  if (IS_WINDOWS) {
+    // chcp 65001 hace que la consola de .NET escriba UTF-8 aunque el programa
+    // no configure Console.OutputEncoding.
+    return run('cmd.exe', ['/d', '/s', '/c', `chcp 65001>nul & "${exe}"`], {
+      cwd: workdir,
+      timeout: RUN_TIMEOUT_MS,
+      windowsVerbatimArguments: true,
+      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: workdir, TMP: workdir },
+    });
+  }
+
+  return run(process.env.MONO_BIN || 'mono', [exe], {
     cwd: workdir,
     timeout: RUN_TIMEOUT_MS,
-    windowsVerbatimArguments: true,
-    env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: workdir, TMP: workdir },
+    env: { PATH: process.env.PATH, TEMP: workdir, TMP: workdir },
   });
 }
 
@@ -199,8 +242,8 @@ async function runJava(code, workdir) {
     };
   }
 
-  const javac = path.join(jdk, 'bin', 'javac.exe');
-  const java = path.join(jdk, 'bin', 'java.exe');
+  const javac = path.join(jdk, 'bin', `javac${EXE}`);
+  const java = path.join(jdk, 'bin', `java${EXE}`);
   await writeFile(path.join(workdir, 'Main.java'), code, 'utf8');
 
   const compile = await run(
@@ -209,7 +252,10 @@ async function runJava(code, workdir) {
     {
       cwd: workdir,
       timeout: COMPILE_TIMEOUT_MS,
-      env: { PATH: `${path.join(jdk, 'bin')};${process.env.PATH}`, SystemRoot: process.env.SystemRoot },
+      env: {
+        PATH: `${path.join(jdk, 'bin')}${PATH_SEP}${process.env.PATH}`,
+        ...(IS_WINDOWS ? { SystemRoot: process.env.SystemRoot } : {}),
+      },
     },
   );
 
@@ -229,8 +275,8 @@ async function runJava(code, workdir) {
       cwd: workdir,
       timeout: RUN_TIMEOUT_MS,
       env: {
-        PATH: `${path.join(jdk, 'bin')};${process.env.PATH}`,
-        SystemRoot: process.env.SystemRoot,
+        PATH: `${path.join(jdk, 'bin')}${PATH_SEP}${process.env.PATH}`,
+        ...(IS_WINDOWS ? { SystemRoot: process.env.SystemRoot } : {}),
         TEMP: workdir,
         TMP: workdir,
       },

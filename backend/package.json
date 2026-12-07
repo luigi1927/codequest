@@ -8,6 +8,9 @@
     "start": "node src/server.js",
     "prisma:generate": "prisma generate",
     "db:setup": "node scripts/ensure-db.mjs && node scripts/add-recovery-key.mjs && prisma db push --skip-generate && prisma generate",
+    "db:seed": "node scripts/seed-db.mjs",
+    "db:deploy": "prisma db push --skip-generate && node scripts/seed-db.mjs",
+    "start:prod": "prisma db push --skip-generate && node scripts/seed-db.mjs && node src/server.js",
     "test:auth": "node scripts/e2e-auth.mjs"
   },
   "dependencies": {
@@ -17,9 +20,8 @@
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
-    "nodemailer": "^7.0.0"
-  },
-  "devDependencies": {
+    "mysql2": "^3.26.1",
+    "nodemailer": "^7.0.0",
     "prisma": "6.19.3"
   }
 }
