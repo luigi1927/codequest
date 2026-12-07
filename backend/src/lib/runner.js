@@ -208,7 +208,7 @@ async function runCsharp(code, workdir) {
     timeout: COMPILE_TIMEOUT_MS,
     env: {
       PATH: process.env.PATH,
-      ...(IS_WINDOWS ? { SystemRoot: process.env.SystemRoot } : {}),
+      ...(IS_WINDOWS ? { SystemRoot: process.env.SystemRoot } : { LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', LC_CTYPE: 'C.UTF-8' }),
     },
   });
 
@@ -235,7 +235,14 @@ async function runCsharp(code, workdir) {
   return run(process.env.MONO_BIN || 'mono', [exe], {
     cwd: workdir,
     timeout: RUN_TIMEOUT_MS,
-    env: { PATH: process.env.PATH, TEMP: workdir, TMP: workdir },
+    env: {
+      PATH: process.env.PATH,
+      TEMP: workdir,
+      TMP: workdir,
+      LANG: 'C.UTF-8',
+      LC_ALL: 'C.UTF-8',
+      LC_CTYPE: 'C.UTF-8',
+    },
   });
 }
 
