@@ -117,6 +117,14 @@ function cleanOutput(value) {
     .slice(0, MAX_OUTPUT);
 }
 
+function normalizeComparisonText(value) {
+  return cleanOutput(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u2019]/g, "'")
+    .toLowerCase();
+}
+
 function blockedReason(language, code) {
   const rules = BLOCKED[language] ?? [];
   return rules.some((rule) => rule.test(code))
@@ -407,7 +415,7 @@ export async function runCode(language, code, options = {}) {
 }
 
 export function outputMatches(actual, expected) {
-  return cleanOutput(actual).toLowerCase() === cleanOutput(expected).toLowerCase();
+  return normalizeComparisonText(actual) === normalizeComparisonText(expected);
 }
 
 export { cleanOutput };
