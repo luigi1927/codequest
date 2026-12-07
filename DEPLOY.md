@@ -23,23 +23,44 @@ Genera el secreto con:
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-## Opción A — Railway (recomendada)
+## Opción A — Render (recomendada)
 
-1. Entra en <https://railway.app> con tu cuenta de GitHub.
-2. **New Project → Deploy from GitHub repo → `luigi1927/codequest`**. Railway detecta el `Dockerfile`.
-3. En el mismo proyecto pulsa **New → Database → MySQL**.
-4. En el servicio de la app, pestaña **Variables**, añade:
-   - `DATABASE_URL` = la cadena de conexión del MySQL de Railway (botón *Connect*).
-   - `JWT_SECRET` = el secreto generado.
-   - `NODE_ENV` = `production`.
-5. En **Settings → Networking**, pulsa **Generate Domain**. Esa URL ya se abre desde cualquier dispositivo.
-6. El primer arranque ejecuta `prisma db push` e importa `database/seed.sql` automáticamente. En los siguientes arranques detecta que ya hay contenido y no duplica nada.
+Render no ofrece MySQL gratuito, así que se usa **TiDB Cloud Starter** (MySQL compatible, 5 GiB gratis, sin tarjeta).
 
-## Opción B — Render
+### 1. Crear la base de datos gratis
 
-1. Crea un **Web Service** conectado a `luigi1927/codequest` con runtime **Docker**.
-2. Añade un MySQL gestionado (Render, Aiven, Railway o tu proveedor) y define `DATABASE_URL`, `JWT_SECRET` y `NODE_ENV=production`.
-3. Health check: `/health`.
+1. Entra en <https://tidbcloud.com> y crea un cluster **Starter**.
+2. En **Connect**, elige *Public endpoint* y *Prisma*. Copia la cadena `DATABASE_URL`; debe terminar en `?sslaccept=strict`.
+3. Guarda la contraseña que genera TiDB.
+
+### 2. Desplegar la app
+
+1. Entra en <https://dashboard.render.com> con GitHub.
+2. **New → Blueprint**, selecciona el repo `luigi1927/codequest`.
+3. Render leerá `render.yaml` y pedirá `DATABASE_URL`: pega la cadena de TiDB.
+4. `JWT_SECRET` se genera solo. Pulsa **Approve**.
+5. Cuando el deploy termine, abre la URL `https://codequest-xxxx.onrender.com`.
+
+La primera puesta en marcha ejecuta `prisma db push` e importa `database/seed.sql`. Si la base ya tiene contenido, no vuelve a sembrar.
+
+> El plan free de Render duerme el servicio tras 15 minutos sin visitas. La primera visita después tarda ~1 minuto en despertar. Para evitarlo, sube el servicio al plan Starter.
+
+### Si prefieres MySQL de Render
+
+Render puede ejecutar MySQL como **Private Service** con un disco persistente, pero es de pago (servicio + disco). En ese caso:
+
+1. Crea un **Private Service** con imagen `docker.io/library/mysql:8.4`, disco en `/var/lib/mysql` y variables `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`.
+2. Usa como `DATABASE_URL`: `mysql://USUARIO:CLAVE@NOMBRE-DEL-SERVICIO:3306/curso_desarrollo`.
+3. El servicio web debe estar en la misma región y workspace.
+
+## Opción B — Railway
+
+1. Entra en <https://railway.app> con GitHub y crea **New Project → Deploy from GitHub repo**.
+2. Añade **MySQL** al proyecto.
+3. En el servicio de la app define `DATABASE_URL`, `JWT_SECRET` y `NODE_ENV=production`.
+4. Genera un dominio público en **Settings → Networking**.
+
+Railway tiene plan free con crédito mensual; para uso continuo puede requerir plan de pago.
 
 ## Opción C — VPS con Docker Compose
 
@@ -76,4 +97,4 @@ La imagen incluye Python 3, Mono (`mcs`, C# 5) y OpenJDK 17, así que los labora
 
 - No subas `backend/.env` ni `production.env`: están ignorados por Git.
 - El contenedor aplica el esquema con `prisma db push` en cada arranque y siembra solo si la tabla `languages` está vacía.
-- Para actualizar: haz `git push`; Railway/Render reconstruyen solos. En VPS: `git pull && docker compose --env-file production.env -f docker-compose.prod.yml up -d --build`.
+- Para actualizar: haz `git push`; Render reconstruye solo. En VPS: `git pull && docker compose --env-file production.env -f docker-compose.prod.yml up -d --build`.

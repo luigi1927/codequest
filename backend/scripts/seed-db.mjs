@@ -19,6 +19,10 @@ if (!database) {
   process.exit(1);
 }
 
+// TiDB Cloud y otros MySQL gestionados exigen TLS (sslaccept=strict).
+const sslMode = url.searchParams.get('sslaccept') ?? url.searchParams.get('sslmode');
+const useSsl = sslMode === 'strict' || sslMode === 'require' || sslMode === 'required';
+
 const connection = await mysql.createConnection({
   host: url.hostname,
   port: Number(url.port || 3306),
@@ -27,6 +31,8 @@ const connection = await mysql.createConnection({
   database,
   charset: 'utf8mb4',
   multipleStatements: true,
+  connectTimeout: 20_000,
+  ...(useSsl ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {}),
 });
 
 try {
