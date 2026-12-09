@@ -171,6 +171,8 @@ export interface LevelDetail {
   coinReward: number;
   status: LevelStatus;
   module: { id: number; title: string };
+  nextLevelId?: number | null;
+  nextLevelTitle?: string | null;
   lessons: Lesson[];
   correctChallengeIds: number[];
 }
@@ -216,6 +218,8 @@ export interface AttemptResult {
   coinsGained: number;
   levelCompleted: boolean;
   levelStatus: LevelStatus;
+  rhythmBonusXp?: number;
+  rhythmBonusCoins?: number;
   user: User;
 }
 

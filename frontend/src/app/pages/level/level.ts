@@ -29,6 +29,19 @@ interface Feedback {
   explanation: string;
 }
 
+interface VictorySummary {
+  grade: 'S' | 'A' | 'B' | 'C';
+  accuracy: number;
+  seconds: number;
+  mistakes: number;
+  bestCombo: number;
+  xp: number;
+  coins: number;
+  levelTitle: string;
+  nextLevelId: number | null;
+  nextLevelTitle: string | null;
+}
+
 @Component({
   selector: 'app-level',
   standalone: true,
@@ -200,8 +213,12 @@ interface Feedback {
               <p class="duel-log min-w-0 flex-1 truncate">
                 {{ bossDefeated() ? '🏆 ' + foe.defeat : battleLine() }}
               </p>
-              <div class="flex shrink-0 items-center gap-1.5">
+              <div class="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                 <span class="duel-chip">💥 {{ correctIds().size }}/{{ totalChallenges() }}</span>
+                <span class="duel-chip">🎯 {{ sessionAccuracy() }}%</span>
+                @if (comboBest() > 0) {
+                  <span class="duel-chip text-amber-200">🔥 x{{ comboBest() }}</span>
+                }
                 <span class="duel-chip">Fase {{ conquestPhase() }}/5</span>
                 <span class="duel-chip" [class]="bossDefeated() ? 'text-emerald-200' : 'text-rose-200'">
                   {{ bossDefeated() ? '🏳️ Libre' : '💀 ' + bossPercent() + '%' }}
@@ -216,9 +233,20 @@ interface Feedback {
         <div class="card pop-in mt-4 flex flex-wrap items-center justify-between gap-3 border-emerald-400 bg-emerald-50 p-5">
           <div>
             <p class="font-display text-lg font-extrabold text-emerald-800">🏆 ¡Nivel completado!</p>
-            <p class="text-sm font-semibold text-emerald-700">El siguiente nivel ya está desbloqueado en el mapa.</p>
+            <p class="text-sm font-semibold text-emerald-700">
+              @if (detail()?.nextLevelTitle; as nextTitle) {
+                Siguiente parada: {{ nextTitle }}.
+              } @else {
+                El siguiente nivel ya está desbloqueado en el mapa.
+              }
+            </p>
           </div>
-          <a routerLink="/dashboard" class="btn btn-sun">Seguir el camino →</a>
+          <div class="flex flex-wrap gap-2">
+            @if (detail()?.nextLevelId; as nextId) {
+              <a [routerLink]="['/levels', nextId]" class="btn btn-sun">Siguiente nivel →</a>
+            }
+            <a routerLink="/dashboard" class="btn btn-primary">Seguir el camino →</a>
+          </div>
         </div>
       }
 
@@ -591,14 +619,25 @@ print("Hola " + nombre)</pre>
         <app-confetti />
       }
 
-      @if (streak() >= 2) {
-        @for (combo of [streak()]; track combo) {
-          <div
-            class="combo-pop fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border-[3px] border-ink bg-sun px-4 py-1.5 font-display text-sm font-extrabold shadow-[0_4px_0_#d97706]"
-          >
-            🔥 Combo x{{ combo }}
-          </div>
-        }
+      @if (hitFlash()) {
+        <div class="hit-vignette"></div>
+      }
+
+      @if (comboActive() && streak() >= 2) {
+        <div [class]="'combo-hud ' + comboHeat()">
+          <span class="combo-flame text-base">{{ streak() >= 7 ? '🔥' : streak() >= 4 ? '⚡' : '✨' }}</span>
+          <span class="font-display text-sm font-extrabold">Combo x{{ streak() }}</span>
+          <span class="combo-multiplier">DMG x{{ comboMultiplier() }}</span>
+          <span class="combo-track"><span class="combo-fill" [style.width.%]="comboLeft()"></span></span>
+        </div>
+      }
+
+      @if (comboLost()) {
+        <div
+          class="pop-in fixed left-1/2 top-[120px] z-50 -translate-x-1/2 rounded-full border-[3px] border-white/20 bg-slate-900 px-4 py-1.5 font-display text-sm font-extrabold text-white shadow-[0_6px_0_rgba(0,0,0,0.35)]"
+        >
+          💔 Racha perdida · vuelve a encadenar
+        </div>
       }
 
       @if (reward()) {
@@ -633,9 +672,76 @@ print("Hola " + nombre)</pre>
               />
               <p class="mt-4 font-display text-2xl font-extrabold text-brand">{{ rank.title }}</p>
               <p class="mt-1 text-sm font-semibold text-ink/55">Tu héroe es más fuerte. ¡Sigue así!</p>
-              <button type="button" class="btn btn-sun mt-5 w-full" (click)="rankUp.set(null)">
+              <button type="button" class="btn btn-sun mt-5 w-full" (click)="dismissRankUp()">
                 ¡Seguir jugando!
               </button>
+            </div>
+          </div>
+        </div>
+        <app-confetti />
+      }
+
+      @if (victory(); as win) {
+        <div class="victory-backdrop">
+          <div class="victory-card">
+            <div class="victory-banner">
+              <p class="relative text-[10px] font-extrabold uppercase tracking-[0.32em] text-white/70">
+                Región liberada
+              </p>
+              <div class="relative mt-2 flex items-center gap-4">
+                <div [class]="'grade-badge shrink-0 ' + gradeClass(win.grade)">{{ win.grade }}</div>
+                <div class="min-w-0">
+                  <h2 class="text-2xl leading-tight">{{ win.levelTitle }}</h2>
+                  <p class="mt-1 text-sm font-semibold text-white/80">{{ gradeLine(win.grade) }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5">
+              <div class="grid grid-cols-4 gap-2">
+                <div class="victory-stat">
+                  <p class="victory-stat-value">{{ win.accuracy }}%</p>
+                  <p class="victory-stat-label">Precisión</p>
+                </div>
+                <div class="victory-stat">
+                  <p class="victory-stat-value">{{ formatTime(win.seconds) }}</p>
+                  <p class="victory-stat-label">Tiempo</p>
+                </div>
+                <div class="victory-stat">
+                  <p class="victory-stat-value">x{{ win.bestCombo }}</p>
+                  <p class="victory-stat-label">Combo</p>
+                </div>
+                <div class="victory-stat">
+                  <p class="victory-stat-value">{{ win.mistakes }}</p>
+                  <p class="victory-stat-label">Fallos</p>
+                </div>
+              </div>
+
+              <div class="mt-3 flex items-center justify-center gap-2 text-sm font-extrabold">
+                <span class="chip border-2 border-amber-300 bg-amber-100 text-amber-800">+{{ win.xp }} XP</span>
+                <span class="chip border-2 border-yellow-300 bg-yellow-50 text-yellow-800">+{{ win.coins }} 🪙</span>
+              </div>
+
+              @if (win.nextLevelId) {
+                <a
+                  [routerLink]="['/levels', win.nextLevelId]"
+                  (click)="dismissVictory()"
+                  class="btn btn-primary mt-4 w-full justify-between gap-2"
+                >
+                  <span>▶ Siguiente nivel</span>
+                  <span class="max-w-[55%] truncate text-xs font-extrabold opacity-80">{{ win.nextLevelTitle }}</span>
+                </a>
+                <button type="button" class="btn btn-ghost mt-2 w-full text-sm" (click)="dismissVictory()">
+                  Volver al mapa después
+                </button>
+              } @else {
+                <a routerLink="/dashboard" (click)="dismissVictory()" class="btn btn-primary mt-4 w-full">
+                  🏆 Volver al mapa
+                </a>
+                <button type="button" class="btn btn-ghost mt-2 w-full text-sm" (click)="dismissVictory()">
+                  Quedarme aquí un rato
+                </button>
+              }
             </div>
           </div>
         </div>
@@ -667,6 +773,41 @@ export class LevelPage implements OnInit, OnDestroy {
   readonly wrongId = signal<number | null>(null);
   readonly flight = signal<{ x: number; y: number; text: string } | null>(null);
   readonly rankUp = signal<{ rank: number; title: string } | null>(null);
+
+  // Ritmo de combate: la cadena se mantiene si resuelves el siguiente reto
+  // dentro de la ventana. El multiplicador es visual; la recompensa real la
+  // concede el servidor (rhythmBonusXp).
+  readonly comboWindowMs = 20_000;
+  readonly comboLeft = signal(0);
+  readonly comboActive = signal(false);
+  readonly comboBest = signal(0);
+  readonly comboLost = signal(false);
+  readonly sessionXp = signal(0);
+  readonly sessionCoins = signal(0);
+  readonly sessionCorrect = signal(0);
+  readonly sessionMistakes = signal(0);
+  private sessionStartedAt = Date.now();
+  readonly victory = signal<VictorySummary | null>(null);
+  readonly hitFlash = signal(0);
+
+  readonly comboMultiplier = computed(() => {
+    const combo = this.streak();
+    if (combo >= 7) return 3;
+    if (combo >= 4) return 2;
+    return 1;
+  });
+  readonly comboHeat = computed(() => {
+    const combo = this.streak();
+    if (combo >= 7) return 'combo-hud-fire';
+    if (combo >= 4) return 'combo-hud-hot';
+    return '';
+  });
+
+  readonly sessionAccuracy = computed(() => {
+    const solved = this.sessionCorrect();
+    const mistakes = this.sessionMistakes();
+    return solved + mistakes === 0 ? 100 : Math.round((solved / (solved + mistakes)) * 100);
+  });
   readonly hintCost = 20;
   readonly hints = signal<Record<number, string>>({});
   readonly hintNotice = signal<string | null>(null);
@@ -734,11 +875,32 @@ export class LevelPage implements OnInit, OnDestroy {
   private hurtTimer?: ReturnType<typeof setTimeout>;
   private damageTimer?: ReturnType<typeof setTimeout>;
   private tauntTimer?: ReturnType<typeof setTimeout>;
+  private comboInterval?: ReturnType<typeof setInterval>;
+  private comboLostTimer?: ReturnType<typeof setTimeout>;
+  private hitTimer?: ReturnType<typeof setTimeout>;
+  private comboExpiresAt = 0;
+  private pendingVictory: VictorySummary | null = null;
+  private loadToken = 0;
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
+    // La misma pantalla se reutiliza al saltar de un nivel a otro. Escuchar
+    // los parámetros evita mostrar el contenido del nivel anterior y permite
+    // que el botón "Siguiente nivel" del resumen funcione de verdad.
+    this.route.paramMap.subscribe((params) => {
+      const id = Number(params.get('id'));
+      if (!Number.isInteger(id) || id <= 0) return;
+      this.loadLevel(id);
+    });
+  }
+
+  private loadLevel(id: number): void {
+    this.loadToken += 1;
+    const token = this.loadToken;
+    this.resetSession();
+
     this.game.getLessons(id).subscribe({
       next: (detail) => {
+        if (token !== this.loadToken) return;
         this.detail.set(detail);
         this.correctIds.set(new Set(detail.correctChallengeIds));
         this.justCompleted.set(detail.status === 'completed');
@@ -746,18 +908,88 @@ export class LevelPage implements OnInit, OnDestroy {
         const foe = guardianFor(detail.module.id, detail.module.title);
         this.battleLine.set(`«${foe.taunt}» — ${foe.name}`);
         this.loading.set(false);
-        this.loadLab(id);
+        this.loadLab(id, token);
       },
       error: (error) => {
+        if (token !== this.loadToken) return;
         this.error.set(errorMessage(error));
         this.loading.set(false);
       },
     });
   }
 
-  private loadLab(levelId: number): void {
+  /** Deja la pantalla lista para otro nivel sin arrastrar estado del anterior. */
+  private resetSession(): void {
+    if (this.comboInterval) {
+      clearInterval(this.comboInterval);
+      this.comboInterval = undefined;
+    }
+    if (this.rewardTimer) clearTimeout(this.rewardTimer);
+    if (this.celebrateTimer) clearTimeout(this.celebrateTimer);
+    if (this.burstTimer) clearTimeout(this.burstTimer);
+    if (this.wrongTimer) clearTimeout(this.wrongTimer);
+    if (this.flightTimer) clearTimeout(this.flightTimer);
+    if (this.labNoticeTimer) clearTimeout(this.labNoticeTimer);
+    if (this.attackTimer) clearTimeout(this.attackTimer);
+    if (this.hurtTimer) clearTimeout(this.hurtTimer);
+    if (this.damageTimer) clearTimeout(this.damageTimer);
+    if (this.tauntTimer) clearTimeout(this.tauntTimer);
+    if (this.comboLostTimer) clearTimeout(this.comboLostTimer);
+    if (this.hitTimer) clearTimeout(this.hitTimer);
+
+    this.detail.set(null);
+    this.loading.set(true);
+    this.error.set('');
+    this.selected.set({});
+    this.order.set({});
+    this.dragPiece.set(null);
+    this.feedback.set({});
+    this.submitting.set(null);
+    this.correctIds.set(new Set());
+    this.reward.set('');
+    this.justCompleted.set(false);
+    this.celebrate.set(false);
+    this.streak.set(0);
+    this.comboActive.set(false);
+    this.comboLeft.set(0);
+    this.comboBest.set(0);
+    this.comboLost.set(false);
+    this.burst.set(null);
+    this.wrongId.set(null);
+    this.flight.set(null);
+    this.rankUp.set(null);
+    this.hitFlash.set(0);
+    this.sessionXp.set(0);
+    this.sessionCoins.set(0);
+    this.sessionCorrect.set(0);
+    this.sessionMistakes.set(0);
+    this.sessionStartedAt = Date.now();
+    this.victory.set(null);
+    this.pendingVictory = null;
+    this.hints.set({});
+    this.hintNotice.set(null);
+    this.lab.set(null);
+    this.labCode.set('');
+    this.labOutput.set(null);
+    this.labError.set('');
+    this.labRunning.set(false);
+    this.labChecking.set(false);
+    this.labCompleted.set(false);
+    this.labShowExpected.set(false);
+    this.labNotice.set(null);
+    this.focus.set(100);
+    this.heroAttacking.set(false);
+    this.heroHurt.set(false);
+    this.bossTaunting.set(false);
+    this.bossDefeated.set(false);
+    this.damage.set(null);
+    this.duelCollapsed.set(false);
+  }
+
+  private loadLab(levelId: number, token = this.loadToken): void {
     this.game.getLab(levelId).subscribe({
       next: (lab) => {
+        if (token !== this.loadToken) return;
         this.lab.set(lab);
         this.labCode.set(lab.starterCode);
         this.labCompleted.set(lab.completed);
@@ -859,6 +1091,9 @@ export class LevelPage implements OnInit, OnDestroy {
     if (this.hurtTimer) clearTimeout(this.hurtTimer);
     if (this.damageTimer) clearTimeout(this.damageTimer);
     if (this.tauntTimer) clearTimeout(this.tauntTimer);
+    if (this.comboInterval) clearInterval(this.comboInterval);
+    if (this.comboLostTimer) clearTimeout(this.comboLostTimer);
+    if (this.hitTimer) clearTimeout(this.hitTimer);
   }
 
   select(challengeId: number, value: string): void {
@@ -934,8 +1169,16 @@ export class LevelPage implements OnInit, OnDestroy {
         if (result.correct) {
           this.correctIds.update((current) => new Set(current).add(challenge.id));
           this.streak.update((value) => value + 1);
+          this.comboBest.update((value) => Math.max(value, this.streak()));
+          this.startComboClock();
           this.focus.update((value) => Math.min(100, value + 10));
           this.sound.play('attack');
+          this.sound.pulse(this.streak() >= 4 ? [16, 40, 24] : 16);
+          if (this.streak() >= 2) this.sound.play('combo');
+          if (this.comboMultiplier() >= 2) {
+            this.sound.play('critical');
+            this.flashHit();
+          }
           this.startAttack();
           this.flashBurst(challenge.id);
           this.flyReward(challenge.id, result.xpGained, result.coinsGained);
@@ -951,11 +1194,17 @@ export class LevelPage implements OnInit, OnDestroy {
           }
 
           if (result.xpGained > 0) {
-            this.showReward(`+${result.xpGained} XP · +${result.coinsGained} 🪙`);
+            this.sessionCorrect.update((value) => value + 1);
+            this.sessionXp.update((value) => value + result.xpGained);
+            this.sessionCoins.update((value) => value + result.coinsGained);
+            const rhythm =
+              (result.rhythmBonusXp ?? 0) > 0 ? ` · ⚡ ritmo +${result.rhythmBonusXp} XP` : '';
+            this.showReward(`+${result.xpGained} XP · +${result.coinsGained} 🪙${rhythm}`);
           }
 
           const newRank = rankFor(result.user.xpTotal);
-          if (newRank > rankFor(xpBefore)) {
+          const rankedUp = newRank > rankFor(xpBefore);
+          if (rankedUp) {
             this.rankUp.set({ rank: newRank, title: rankTitle(newRank) });
             this.celebrate.set(false);
           } else if (result.levelCompleted) {
@@ -967,9 +1216,23 @@ export class LevelPage implements OnInit, OnDestroy {
           if (result.levelCompleted) {
             this.justCompleted.set(true);
             this.detail.update((detail) => (detail ? { ...detail, status: 'completed' } : detail));
+            if (this.comboInterval) {
+              clearInterval(this.comboInterval);
+              this.comboInterval = undefined;
+            }
+            this.comboActive.set(false);
+            const summary = this.buildVictory();
+            if (rankedUp) {
+              // El rango es más importante: se muestra primero y la victoria
+              // queda esperando detrás para no apilar dos modales.
+              this.pendingVictory = summary;
+            } else {
+              this.victory.set(summary);
+            }
           }
         } else {
-          this.streak.set(0);
+          this.sessionMistakes.update((value) => value + 1);
+          this.loseCombo();
           this.counterAttack();
           this.markWrong(challenge.id);
           this.companion()?.react('sad', '💡 Casi… ¡inténtalo otra vez!');
@@ -978,7 +1241,8 @@ export class LevelPage implements OnInit, OnDestroy {
         this.submitting.set(null);
       },
       error: (error) => {
-        this.streak.set(0);
+        this.sessionMistakes.update((value) => value + 1);
+        this.loseCombo();
         this.counterAttack();
         this.markWrong(challenge.id);
         this.feedback.update((current) => ({
@@ -1034,9 +1298,113 @@ export class LevelPage implements OnInit, OnDestroy {
       this.attackTimer = setTimeout(() => this.heroAttacking.set(false), 700);
     }, 20);
 
-    this.damage.set({ value: 1, id: Date.now() });
+    this.damage.set({ value: this.comboMultiplier(), id: Date.now() });
     if (this.damageTimer) clearTimeout(this.damageTimer);
     this.damageTimer = setTimeout(() => this.damage.set(null), 900);
+  }
+
+  /** Reinicia el reloj del combo cada vez que cae un golpe correcto. */
+  private startComboClock(): void {
+    if (this.comboInterval) clearInterval(this.comboInterval);
+    this.comboExpiresAt = Date.now() + this.comboWindowMs;
+    this.comboActive.set(true);
+    this.comboLeft.set(100);
+    this.comboInterval = setInterval(() => {
+      const left = this.comboExpiresAt - Date.now();
+      if (left <= 0) {
+        this.loseCombo();
+        return;
+      }
+      this.comboLeft.set((left / this.comboWindowMs) * 100);
+    }, 100);
+  }
+
+  private loseCombo(): void {
+    const hadCombo = this.streak() >= 2;
+    this.resetCombo();
+    if (hadCombo) {
+      this.comboLost.set(true);
+      if (this.comboLostTimer) clearTimeout(this.comboLostTimer);
+      this.comboLostTimer = setTimeout(() => this.comboLost.set(false), 1500);
+    }
+  }
+
+  private resetCombo(): void {
+    if (this.comboInterval) {
+      clearInterval(this.comboInterval);
+      this.comboInterval = undefined;
+    }
+    this.streak.set(0);
+    this.comboActive.set(false);
+    this.comboLeft.set(0);
+  }
+
+  private flashHit(): void {
+    this.hitFlash.set(0);
+    if (this.hitTimer) clearTimeout(this.hitTimer);
+    this.hitTimer = setTimeout(() => {
+      this.hitFlash.set(Date.now());
+      this.hitTimer = setTimeout(() => this.hitFlash.set(0), 600);
+    }, 10);
+  }
+
+  private buildVictory(): VictorySummary {
+    const level = this.detail();
+    const mistakes = this.sessionMistakes();
+    const solved = this.sessionCorrect();
+    const accuracy = solved + mistakes === 0 ? 100 : Math.round((solved / (solved + mistakes)) * 100);
+
+    return {
+      grade: this.gradeFor(mistakes),
+      accuracy,
+      seconds: Math.max(1, Math.round((Date.now() - this.sessionStartedAt) / 1000)),
+      mistakes,
+      bestCombo: this.comboBest(),
+      xp: this.sessionXp(),
+      coins: this.sessionCoins(),
+      levelTitle: level?.title ?? '',
+      nextLevelId: level?.nextLevelId ?? null,
+      nextLevelTitle: level?.nextLevelTitle ?? null,
+    };
+  }
+
+  private gradeFor(mistakes: number): 'S' | 'A' | 'B' | 'C' {
+    if (mistakes === 0) return 'S';
+    if (mistakes <= 2) return 'A';
+    if (mistakes <= 5) return 'B';
+    return 'C';
+  }
+
+  formatTime(totalSeconds: number): string {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  dismissRankUp(): void {
+    this.rankUp.set(null);
+    if (this.pendingVictory) {
+      this.victory.set(this.pendingVictory);
+      this.pendingVictory = null;
+    }
+  }
+
+  dismissVictory(): void {
+    this.victory.set(null);
+  }
+
+  gradeClass(grade: VictorySummary['grade']): string {
+    if (grade === 'S') return 'grade-s';
+    if (grade === 'A') return 'grade-a';
+    if (grade === 'B') return 'grade-b';
+    return 'grade-c';
+  }
+
+  gradeLine(grade: VictorySummary['grade']): string {
+    if (grade === 'S') return '¡Perfecto! Sin un solo fallo.';
+    if (grade === 'A') return 'Gran combate. Casi impecable.';
+    if (grade === 'B') return 'Buen trabajo: sigue puliendo.';
+    return 'Región liberada. La práctica hace al héroe.';
   }
 
   private counterAttack(): void {

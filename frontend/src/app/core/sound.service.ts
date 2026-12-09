@@ -1,6 +1,17 @@
 import { Injectable, signal } from '@angular/core';
 
-export type SoundKind = 'correct' | 'wrong' | 'level' | 'coin' | 'click' | 'attack' | 'hurt' | 'victory';
+export type SoundKind =
+  | 'correct'
+  | 'wrong'
+  | 'level'
+  | 'coin'
+  | 'click'
+  | 'attack'
+  | 'hurt'
+  | 'victory'
+  | 'combo'
+  | 'critical'
+  | 'defeat';
 
 const SOUND_KEY = 'codequest_sound';
 
@@ -51,6 +62,23 @@ const NOTES: Record<SoundKind, Note[]> = {
     { frequency: 1047, delay: 0.3, duration: 0.18, type: 'triangle' },
     { frequency: 1319, delay: 0.46, duration: 0.36, type: 'triangle', volume: 0.1 },
   ],
+  // La cadena de ritmo sube de tono: refuerzo inmediato al encadenar aciertos.
+  combo: [
+    { frequency: 880, delay: 0, duration: 0.06, type: 'square', volume: 0.035 },
+    { frequency: 1175, delay: 0.055, duration: 0.09, type: 'square', volume: 0.04 },
+  ],
+  // Golpe crítico: chispa metálica.
+  critical: [
+    { frequency: 1568, delay: 0, duration: 0.05, type: 'sawtooth', volume: 0.05 },
+    { frequency: 2093, delay: 0.03, duration: 0.07, type: 'square', volume: 0.04 },
+    { frequency: 1047, delay: 0.1, duration: 0.16, type: 'triangle', volume: 0.06 },
+  ],
+  // Derrota del guardián: caída grave y épica.
+  defeat: [
+    { frequency: 392, delay: 0, duration: 0.18, type: 'sawtooth', volume: 0.06 },
+    { frequency: 294, delay: 0.14, duration: 0.2, type: 'sawtooth', volume: 0.06 },
+    { frequency: 196, delay: 0.3, duration: 0.4, type: 'triangle', volume: 0.08 },
+  ],
 };
 
 @Injectable({ providedIn: 'root' })
@@ -91,6 +119,21 @@ export class SoundService {
       }
     } catch {
       // El audio es un extra: si el navegador lo bloquea, el juego sigue.
+    }
+  }
+
+  /** Vibración corta en móviles compatibles (los que no, la ignoran). */
+  pulse(pattern: number | number[] = 18): void {
+    if (!this.enabled()) return;
+    try {
+      // Sin un gesto del usuario el navegador bloquea la vibración y deja un
+      // error en consola. Si no hay gesto activo, simplemente no vibramos.
+      const activation = (navigator as Navigator & { userActivation?: { isActive: boolean } })
+        .userActivation;
+      if (activation && !activation.isActive) return;
+      navigator.vibrate?.(pattern);
+    } catch {
+      // La vibración también es opcional.
     }
   }
 }

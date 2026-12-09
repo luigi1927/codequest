@@ -31,10 +31,35 @@ import { XpBar } from '../../shared/xp-bar';
 
     @if (toast()) {
       <div
-        class="pop-in fixed left-1/2 top-20 z-[80] -translate-x-1/2 rounded-2xl border-[3px] border-ink bg-sun px-5 py-2 font-display text-sm font-extrabold text-ink shadow-[0_5px_0_#d97706]"
+        class="pop-in fixed left-1/2 top-[120px] z-[80] -translate-x-1/2 rounded-2xl border-[3px] border-ink bg-sun px-5 py-2 font-display text-sm font-extrabold text-ink shadow-[0_5px_0_#d97706]"
       >
         {{ toast() }}
       </div>
+    }
+
+    @if (showCoach()) {
+      <section class="card-rise relative mt-3 overflow-hidden rounded-2xl border border-cyan-300/30 bg-gradient-to-r from-cyan-500/15 via-brand/10 to-transparent p-4">
+        <button
+          type="button"
+          class="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full border border-white/20 bg-white/10 text-xs font-black text-white/70 transition hover:bg-white/20 hover:text-white"
+          aria-label="Cerrar la guía rápida"
+          (click)="dismissCoach()"
+        >
+          ✕
+        </button>
+        <p class="font-display text-sm font-extrabold text-cyan-100">🧭 Cómo se juega · 3 pasos</p>
+        <div class="mt-2 grid gap-2 sm:grid-cols-3">
+          <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-indigo-100/80">
+            <b class="text-white">1. Lee</b> la lección: es corta y te da el patrón.
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-indigo-100/80">
+            <b class="text-white">2. Resuelve</b> los retos y mira cómo baja la vida del guardián.
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-indigo-100/80">
+            <b class="text-white">3. Encadena</b> aciertos rápido para ganar el bonus de ritmo.
+          </div>
+        </div>
+      </section>
     }
 
     @if (campaign(); as quest) {
@@ -222,7 +247,7 @@ import { XpBar } from '../../shared/xp-bar';
             @if (nextLevel(); as next) {
               <a
                 [routerLink]="['/levels', next.id]"
-                class="btn btn-sun mt-4 w-full justify-between gap-3 sm:w-auto"
+                class="btn btn-sun glow-pulse mt-4 w-full justify-between gap-3 sm:w-auto"
               >
                 <span>▶ Continuar aventura</span>
                 <span class="text-xs font-extrabold opacity-70">Nivel {{ next.orderIndex + 1 }}</span>
@@ -270,7 +295,9 @@ import { XpBar } from '../../shared/xp-bar';
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-xl">🎯 Misiones de hoy</h2>
-            <p class="text-xs font-extrabold uppercase tracking-widest text-ink/45">Recompensas extra cada día</p>
+            <p class="text-xs font-extrabold uppercase tracking-widest text-ink/45">
+              Recompensas extra cada día · {{ missionsDone() }}/{{ missionsTotal() }} completadas
+            </p>
           </div>
           <span class="chip bg-indigo-100 text-brand">Se renuevan a medianoche</span>
         </div>
@@ -481,6 +508,21 @@ import { XpBar } from '../../shared/xp-bar';
         }
       }
     </section>
+
+    @if (nextLevel(); as next) {
+      <div class="next-dock lg:hidden">
+        <div class="flex items-center gap-2.5">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-300/50 bg-amber-400/20 text-lg">
+            ⚔️
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="hud-stat text-[8px] uppercase tracking-[0.24em] text-cyan-200/70">Siguiente jugada</p>
+            <p class="truncate font-display text-sm font-extrabold">{{ next.title }}</p>
+          </div>
+          <a [routerLink]="['/levels', next.id]" class="btn btn-sun shrink-0 px-3.5 py-2 text-sm">Jugar →</a>
+        </div>
+      </div>
+    }
   `,
 })
 export class DashboardPage implements OnInit, OnDestroy {
@@ -499,12 +541,16 @@ export class DashboardPage implements OnInit, OnDestroy {
   readonly chestAvailable = signal(true);
   readonly celebrate = signal(false);
   readonly toast = signal('');
+  readonly showCoach = signal(localStorage.getItem('codequest_coach') !== 'off');
   protected readonly rankFor = rankFor;
 
   private toastTimer?: ReturnType<typeof setTimeout>;
   private celebrateTimer?: ReturnType<typeof setTimeout>;
 
   readonly modules = computed<JourneyModule[]>(() => this.journey()?.modules ?? []);
+
+  readonly missionsDone = computed(() => this.missions().filter((mission) => mission.claimed).length);
+  readonly missionsTotal = computed(() => this.missions().length);
 
   readonly nextLevel = computed<LevelSummary | null>(
     () => this.modules().flatMap((entry) => entry.levels).find((level) => level.status === 'available') ?? null,
@@ -630,6 +676,11 @@ export class DashboardPage implements OnInit, OnDestroy {
   openCampaignLevel(): void {
     const next = this.campaign()?.nextLevelId;
     if (next) this.router.navigate(['/levels', next]);
+  }
+
+  dismissCoach(): void {
+    this.showCoach.set(false);
+    localStorage.setItem('codequest_coach', 'off');
   }
 
   regionPosition(quest: Campaign): number {

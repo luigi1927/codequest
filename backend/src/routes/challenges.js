@@ -6,6 +6,13 @@ import { serializeUser, userInclude } from '../lib/serializers.js';
 export const challengesRouter = Router();
 const HINT_COST = 20;
 
+// Ritmo de combate: resolver el siguiente reto en pocos segundos mantiene la
+// cadena viva y concede un pequeño extra. Se calcula en el servidor para que
+// la recompensa sea real y no dependa de lo que diga el navegador.
+const RHYTHM_WINDOW_MS = 20_000;
+const RHYTHM_XP = 5;
+const RHYTHM_COINS = 2;
+
 function normalize(value) {
   return String(value ?? '')
     .replace(/`/g, '')
@@ -87,7 +94,11 @@ challengesRouter.post('/:id/attempt', async (req, res) => {
     await tx.userChallenge.upsert({
       where: { userId_challengeId: { userId: req.userId, challengeId } },
       create: { userId: req.userId, challengeId, isCorrect: correct },
-      update: { isCorrect: previous?.isCorrect || correct, answeredAt: new Date() },
+      // Si el reto ya estaba superado no se refresca la marca de tiempo: así
+      // repetir retos viejos no puede simular una cadena de ritmo.
+      update: previous?.isCorrect
+        ? { isCorrect: true }
+        : { isCorrect: correct, answeredAt: new Date() },
     });
 
     const progress =
@@ -106,9 +117,11 @@ challengesRouter.post('/:id/attempt', async (req, res) => {
     let xpGained = 0;
     let coinsGained = 0;
     let levelCompleted = false;
+    let rhythmBonusXp = 0;
+    let rhythmBonusCoins = 0;
 
     if (firstCorrect) {
-      const [correctCount, totalChallenges] = await Promise.all([
+      const [correctCount, totalChallenges, lastSolved] = await Promise.all([
         tx.userChallenge.count({
           where: {
             userId: req.userId,
@@ -117,11 +130,29 @@ challengesRouter.post('/:id/attempt', async (req, res) => {
           },
         }),
         tx.challenge.count({ where: { lesson: { levelId: level.id } } }),
+        tx.userChallenge.findFirst({
+          where: {
+            userId: req.userId,
+            isCorrect: true,
+            challengeId: { not: challengeId },
+          },
+          orderBy: { answeredAt: 'desc' },
+          select: { answeredAt: true },
+        }),
       ]);
 
+      const inRhythm =
+        lastSolved != null && Date.now() - lastSolved.answeredAt.getTime() <= RHYTHM_WINDOW_MS;
+      if (inRhythm) {
+        rhythmBonusXp = RHYTHM_XP;
+        rhythmBonusCoins = RHYTHM_COINS;
+      }
+
       levelCompleted = totalChallenges > 0 && correctCount >= totalChallenges;
-      xpGained = CHALLENGE_XP + (levelCompleted ? level.xpReward : 0);
-      coinsGained = CHALLENGE_COINS + (levelCompleted ? level.coinReward : 0);
+      xpGained =
+        CHALLENGE_XP + rhythmBonusXp + (levelCompleted ? level.xpReward : 0);
+      coinsGained =
+        CHALLENGE_COINS + rhythmBonusCoins + (levelCompleted ? level.coinReward : 0);
 
       await tx.userProgress.update({
         where: { id: progress.id },
@@ -159,7 +190,7 @@ challengesRouter.post('/:id/attempt', async (req, res) => {
       include: userInclude,
     });
 
-    return { xpGained, coinsGained, levelCompleted, user };
+    return { xpGained, coinsGained, levelCompleted, rhythmBonusXp, rhythmBonusCoins, user };
   });
 
   res.json({
