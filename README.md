@@ -81,6 +81,15 @@ cd frontend
 npx ng build          :: build de producción
 ```
 
+## Instalar como app (PWA)
+
+CodeQuest se puede instalar en el móvil y abrir a pantalla completa, sin la barra del navegador.
+
+- **iPhone / iPad:** abre la app en **Safari**, toca **Compartir** y elige **Añadir a pantalla de inicio**.
+- **Android / escritorio:** usa el botón **Instalar app** del navegador (Chrome o Edge).
+
+En producción funciona sobre HTTPS. El service worker cachea la interfaz y los iconos; los datos de la API siempre se piden a la red.
+
 ## Producción
 
 La app está pensada para servirse como un único servicio: el backend de Express sirve el build de Angular y expone la API en el mismo origen. Consulta `DEPLOY.md` para las instrucciones de despliegue.

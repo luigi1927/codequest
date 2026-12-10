@@ -44,6 +44,13 @@ app.get('/health', (_req, res) =>
 
 // En producción el mismo servicio entrega el build de Angular.
 if (hasFrontend) {
+  // El service worker y su manifiesto deben revalidarse en cada visita para
+  // que una nueva versión de la app llegue sin esperar a la caché.
+  app.get(['/ngsw-worker.js', '/ngsw.json'], (req, res) => {
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(path.join(frontendDir, path.basename(req.path)));
+  });
+
   app.use(
     express.static(frontendDir, {
       index: false,
