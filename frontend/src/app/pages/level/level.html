@@ -1,0 +1,812 @@
+<a
+  routerLink="/dashboard"
+  class="inline-flex items-center gap-1.5 font-display text-sm font-extrabold text-indigo-200/60 transition hover:text-white"
+>
+  ← Volver al mapa
+</a>
+
+@if (loading()) {
+  <div class="arena-stage mt-4 grid min-h-[520px] place-items-center p-8">
+    <div class="text-center">
+      <div class="mx-auto grid h-20 w-20 place-items-center rounded-3xl border border-cyan-300/30 bg-cyan-400/10 text-4xl animate-pulse">
+        ⚔️
+      </div>
+      <p class="mt-5 font-hud text-[10px] font-black tracking-[0.34em] text-cyan-200/60">
+        INVOCANDO EL COMBATE…
+      </p>
+    </div>
+  </div>
+} @else if (error()) {
+  <div class="arena-stage mt-4 p-10 text-center">
+    <p class="text-5xl">🔒</p>
+    <h1 class="mt-3 font-display text-2xl font-black text-white">Esta región sigue sellada</h1>
+    <p class="mt-1 font-semibold text-indigo-100/60">{{ error() }}</p>
+    <a routerLink="/dashboard" class="btn btn-primary mt-5">Volver al mapa</a>
+  </div>
+} @else if (detail(); as level) {
+  <div class="arena-battle-grid mt-4">
+  <section class="arena-stage" [class.screen-shake]="heroHurt()">
+    <!-- Cielo, estrellas y suelo en perspectiva -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      @for (star of arenaStars; track $index) {
+        <span
+          class="twinkle absolute rounded-full"
+          [style.left.%]="star.left"
+          [style.top.%]="star.top"
+          [style.width.px]="star.size"
+          [style.height.px]="star.size"
+          [style.background]="star.color"
+          [style.animation-delay.s]="star.delay"
+          [style.box-shadow]="'0 0 ' + star.size * 4 + 'px ' + star.color"
+        ></span>
+      }
+      <span class="arena-floor"></span>
+      <span class="absolute -left-24 top-8 h-64 w-64 rounded-full bg-cyan-400/20 blur-3xl"></span>
+      <span class="absolute -right-20 top-0 h-72 w-72 rounded-full bg-rose-500/25 blur-3xl"></span>
+      <span class="absolute bottom-0 left-1/3 h-52 w-72 rounded-full bg-violet-500/20 blur-3xl"></span>
+    </div>
+
+    <header class="relative z-10 flex flex-wrap items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
+      <div class="min-w-0">
+        <p class="font-hud text-[10px] font-black uppercase tracking-[0.32em] text-cyan-300/70">
+          {{ level.module.title }}
+        </p>
+        <div class="mt-1 flex flex-wrap items-center gap-2">
+          <h1 class="font-display text-2xl font-black leading-tight text-white sm:text-3xl">
+            {{ level.title }}
+          </h1>
+          @if (level.status === 'completed' || justCompleted()) {
+            <span class="chip border border-emerald-300/40 bg-emerald-400/15 text-emerald-200">
+              ✅ Liberada
+            </span>
+          }
+        </div>
+        <p class="mt-1 max-w-xl text-sm font-semibold text-indigo-100/60">{{ level.description }}</p>
+      </div>
+    </header>
+
+    <!-- Fases de la conquista -->
+    <div class="relative z-10 mt-3 flex items-center gap-2 px-5 sm:px-6">
+      @for (phase of [1, 2, 3, 4, 5]; track phase) {
+        <span
+          class="h-1.5 flex-1 rounded-full transition-all duration-700"
+          [class]="
+            phase <= conquestPhase()
+              ? 'bg-gradient-to-r from-cyan-400 to-violet-400 shadow-[0_0_12px_rgba(34,211,238,0.85)]'
+              : 'bg-white/10'
+          "
+        ></span>
+      }
+      <span class="font-hud text-[9px] font-black tracking-[0.2em] text-indigo-200/50">
+        FASE {{ conquestPhase() }}/5
+      </span>
+    </div>
+
+    @if (guardian(); as foe) {
+      <!-- Duelo -->
+      <div class="relative z-10 grid grid-cols-[1fr_auto_1fr] items-end gap-1 px-2 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pb-4 sm:pt-5">
+        <!-- Héroe -->
+        <div class="flex min-w-0 flex-col items-center">
+          <div class="relative">
+            <div
+              class="arena-portrait arena-portrait-hero grid h-28 w-24 place-items-center rounded-[26px] sm:h-40 sm:w-32"
+              [class.hero-attack]="heroAttacking()"
+              [class.hero-hurt]="heroHurt()"
+            >
+              <app-avatar-figure
+                [config]="auth.user()?.avatarConfig ?? null"
+                class="block h-full w-full"
+              />
+            </div>
+            @if (streak() >= 2) {
+              <span
+                class="combo-pop absolute -right-2 -top-2 rounded-full border-2 border-white/80 bg-sun px-2 py-0.5 font-hud text-[11px] font-black text-ink shadow-[0_0_16px_rgba(251,191,36,0.9)]"
+              >
+                🔥 x{{ streak() }}
+              </span>
+            }
+          </div>
+          <p class="mt-2 max-w-full truncate font-display text-sm font-black text-white">
+            {{ auth.user()?.username }}
+          </p>
+          <div class="mt-1 w-full max-w-[220px]">
+            <div class="arena-hp">
+              <div
+                class="arena-hp-fill bg-gradient-to-r from-cyan-500 via-sky-400 to-cyan-300"
+                [style.width.%]="focus()"
+              ></div>
+            </div>
+            <p class="mt-1 text-center font-hud text-[9px] tracking-[0.18em] text-cyan-200/60">
+              CONCENTRACIÓN {{ focus() }}%
+            </p>
+          </div>
+        </div>
+
+        <!-- Zona de choque -->
+        <div class="flex flex-col items-center pb-8 sm:pb-14">
+          <button
+            type="button"
+            class="duel-clash duel-clash-lg relative"
+            (click)="taunt()"
+            [attr.aria-label]="'Provocar a ' + foe.name"
+          >
+            <span class="duel-rune"></span>
+            <span class="duel-slash" [class.duel-slash-go]="heroAttacking()"></span>
+            <span class="duel-impact" [class.duel-impact-go]="heroAttacking()"></span>
+            <span class="duel-vs font-hud">VS</span>
+            @if (damage(); as hit) {
+              <span
+                class="damage-pop pointer-events-none absolute -top-2 font-hud text-xl font-black text-amber-300 drop-shadow-[0_0_14px_rgba(251,191,36,0.95)]"
+              >
+                -{{ hit.value }}
+              </span>
+            }
+          </button>
+          <p class="mt-1 font-hud text-[8px] font-black tracking-[0.18em] text-indigo-200/40">
+            {{ bossDefeated() ? 'VICTORIA' : 'DUELO' }}
+          </p>
+        </div>
+
+        <!-- Guardián -->
+        <div class="flex min-w-0 flex-col items-center">
+          <div class="relative">
+            <div
+              class="arena-portrait arena-portrait-boss grid h-32 w-32 place-items-center rounded-[26px] sm:h-48 sm:w-48"
+              [class.boss-hit]="heroAttacking()"
+              [class.boss-attack]="bossTaunting()"
+              [class.boss-defeated]="bossDefeated()"
+            >
+              <app-guardian-art [icon]="foe.icon" class="block h-full w-full" />
+            </div>
+            @if (bossDefeated()) {
+              <span
+                class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-emerald-300/50 bg-emerald-400/20 px-2 py-0.5 font-hud text-[9px] font-black text-emerald-200"
+              >
+                DERROTADO
+              </span>
+            }
+          </div>
+          <p class="mt-2 max-w-full truncate font-display text-sm font-black text-rose-100">
+            {{ foe.name }}
+          </p>
+          <p class="max-w-full truncate text-[10px] font-bold uppercase tracking-widest text-rose-200/40">
+            {{ foe.title }}
+          </p>
+          <div class="mt-1 w-full max-w-[230px]">
+            <div class="arena-hp">
+              <div
+                class="arena-hp-fill bg-gradient-to-r from-rose-600 via-rose-500 to-amber-400 hp-drain"
+                [style.width.%]="bossDefeated() ? 0 : bossPercent()"
+              ></div>
+            </div>
+            <p class="mt-1 text-center font-hud text-[9px] tracking-[0.18em] text-rose-200/60">
+              VIDA {{ bossHp() }}/{{ bossMaxHp() }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diálogo del combate -->
+      <div
+        class="relative z-10 mx-3 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/35 px-3 py-2 backdrop-blur-sm sm:mx-5"
+      >
+        <p class="min-w-0 flex-1 truncate text-xs font-bold text-indigo-100/75">
+          {{ bossDefeated() ? '🏆 ' + foe.defeat + ' ¡Región liberada!' : battleLine() }}
+        </p>
+        <button
+          type="button"
+          class="arena-utility"
+          (click)="toggleDuel()"
+          [attr.aria-label]="duelCollapsed() ? 'Mostrar el marcador' : 'Ocultar el marcador'"
+        >
+          {{ duelCollapsed() ? '▾ Marcador' : '▴ Marcador' }}
+        </button>
+      </div>
+
+      @if (!duelCollapsed()) {
+        <div class="relative z-10 mx-3 mb-3 flex flex-wrap gap-1.5 sm:mx-5">
+          <span class="duel-chip">💥 {{ correctIds().size }}/{{ totalChallenges() }}</span>
+          <span class="duel-chip">🎯 {{ sessionAccuracy() }}%</span>
+          @if (comboBest() > 0) {
+            <span class="duel-chip text-amber-200">🔥 x{{ comboBest() }}</span>
+          }
+          <span class="duel-chip">⚡ {{ sessionXp() }} XP</span>
+          <span class="duel-chip">🪙 {{ sessionCoins() }}</span>
+          <span class="duel-chip text-fuchsia-200">✨ {{ auth.user()?.xpTotal ?? 0 }} XP</span>
+        </div>
+      }
+    }
+  </section>
+
+  <!-- Consola de combate: un reto a la vez -->
+  @if (current(); as entry) {
+    <section class="arena-console" [attr.data-challenge]="entry.challenge.id">
+      <div class="flex flex-wrap items-end justify-between gap-2 px-4 pt-4 sm:px-5">
+        <div class="min-w-0">
+          <p class="font-hud text-[9px] font-black uppercase tracking-[0.26em] text-cyan-300/60">
+            Lección {{ entry.lessonIndex + 1 }} · {{ entry.lessonTitle }}
+          </p>
+          <p class="mt-1 flex flex-wrap items-center gap-2">
+            <span
+              class="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-hud text-[10px] font-black text-indigo-100/80"
+            >
+              RETO {{ entry.index + 1 }} / {{ queue().length }}
+            </span>
+            @if (correctIds().has(entry.challenge.id)) {
+              <span class="text-[10px] font-black uppercase tracking-widest text-emerald-300">
+                ✓ superado
+              </span>
+            }
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="arena-utility" (click)="openPanel('grimoire')">📖 Teoría</button>
+          <button type="button" class="arena-utility" (click)="openPanel('lab')" [disabled]="!lab()">
+            🧪 Forja
+          </button>
+        </div>
+      </div>
+
+      <!-- Rondas del combate -->
+      <div class="mt-3 flex items-center gap-1.5 px-4 sm:px-5">
+        @for (item of queue(); track item.challenge.id; let qi = $index) {
+          <button
+            type="button"
+            class="arena-dot"
+            [class.dot-done]="correctIds().has(item.challenge.id)"
+            [class.dot-now]="qi === currentIndex()"
+            (click)="goToChallenge(qi)"
+            [attr.aria-label]="'Ir al reto ' + (qi + 1)"
+            [attr.title]="item.lessonTitle + ' · reto ' + (qi + 1)"
+          ></button>
+        }
+        <span class="ml-auto font-hud text-[9px] font-black tracking-[0.2em] text-indigo-200/40">
+          {{ correctIds().size }}/{{ totalChallenges() }}
+        </span>
+      </div>
+
+      <div class="p-4 sm:p-5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <span class="font-hud text-[9px] font-black uppercase tracking-[0.2em] text-fuchsia-300/70">
+            {{ challengeTypeLabel(entry.challenge.type) }}
+          </span>
+          <button
+            type="button"
+            class="text-[10px] font-black uppercase tracking-widest text-amber-300/70 transition hover:text-amber-200 disabled:cursor-not-allowed disabled:opacity-35"
+            [disabled]="
+              correctIds().has(entry.challenge.id) ||
+              hints()[entry.challenge.id] !== undefined ||
+              (auth.user()?.coins ?? 0) < hintCost
+            "
+            (click)="buyHint(entry.challenge)"
+          >
+            💡 Pista · {{ hintCost }} 🪙
+          </button>
+        </div>
+
+        <p class="mt-2 font-display text-lg font-extrabold leading-snug text-white sm:text-xl">
+          {{ entry.challenge.question }}
+        </p>
+
+        @if (entry.challenge.type === 'multiple_choice') {
+          <div class="mt-3 grid gap-2 sm:grid-cols-2">
+            @for (option of entry.challenge.optionsJson ?? []; track $index) {
+              <button
+                type="button"
+                class="arena-option"
+                [class]="optionClasses(entry.challenge.id, $index)"
+                [disabled]="correctIds().has(entry.challenge.id) || submitting() !== null"
+                (click)="chooseOption(entry.challenge, $index)"
+              >
+                <span class="arena-option-key">{{ optionLetter($index) }}</span>
+                <span>{{ option }}</span>
+              </button>
+            }
+          </div>
+        } @else if (entry.challenge.type === 'order_code') {
+          <div class="mt-3 space-y-2">
+            <div
+              class="arena-board"
+              [class]="boardClasses(entry.challenge.id)"
+              (dragover)="$event.preventDefault()"
+              (drop)="dropPiece(entry.challenge)"
+            >
+              @for (index of orderFor(entry.challenge.id); track index; let line = $index) {
+                <button
+                  type="button"
+                  class="arena-piece"
+                  [disabled]="correctIds().has(entry.challenge.id)"
+                  (click)="removePiece(entry.challenge.id, index)"
+                >
+                  <span class="arena-piece-num">{{ line + 1 }}</span>
+                  <code class="break-all">{{ entry.challenge.optionsJson?.[index] }}</code>
+                </button>
+              } @empty {
+                <p class="px-1 py-1 text-xs font-semibold text-indigo-200/40">
+                  Arrastra aquí las piezas o tócalas en el orden correcto.
+                </p>
+              }
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              @for (index of poolFor(entry.challenge); track index) {
+                <button
+                  type="button"
+                  draggable="true"
+                  class="arena-token"
+                  (dragstart)="dragPiece.set(index)"
+                  (dragend)="dragPiece.set(null)"
+                  (click)="pickPiece(entry.challenge.id, index)"
+                  [disabled]="correctIds().has(entry.challenge.id)"
+                >
+                  <code>{{ entry.challenge.optionsJson?.[index] }}</code>
+                </button>
+              } @empty {
+                <p class="text-xs font-bold text-emerald-300">Todas las piezas están en el programa.</p>
+              }
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="arena-action"
+                [disabled]="
+                  correctIds().has(entry.challenge.id) ||
+                  submitting() !== null ||
+                  orderFor(entry.challenge.id).length !== (entry.challenge.optionsJson?.length ?? 0)
+                "
+                (click)="submitOrder(entry.challenge)"
+              >
+                @if (submitting() === entry.challenge.id) {
+                  <span class="animate-pulse">Comprobando…</span>
+                } @else {
+                  ⚔️ Lanzar ataque
+                }
+              </button>
+              <button
+                type="button"
+                class="arena-utility"
+                [disabled]="correctIds().has(entry.challenge.id) || !orderFor(entry.challenge.id).length"
+                (click)="resetOrder(entry.challenge.id)"
+              >
+                ↺ Reiniciar
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              class="arena-input font-mono text-sm"
+              [value]="selected()[entry.challenge.id] ?? ''"
+              [disabled]="correctIds().has(entry.challenge.id)"
+              placeholder="Escribe tu respuesta…"
+              (input)="onInput(entry.challenge.id, $event)"
+              (keydown.enter)="submit(entry.challenge)"
+            />
+            <button
+              type="button"
+              class="arena-action shrink-0"
+              [disabled]="
+                correctIds().has(entry.challenge.id) ||
+                submitting() !== null ||
+                !selected()[entry.challenge.id]
+              "
+              (click)="submit(entry.challenge)"
+            >
+              @if (submitting() === entry.challenge.id) {
+                <span class="animate-pulse">Comprobando…</span>
+              } @else {
+                ⚔️ Atacar
+              }
+            </button>
+          </div>
+        }
+
+        @if (feedback()[entry.challenge.id]; as result) {
+          <div
+            class="arena-feedback mt-3"
+            [class.feedback-ok]="result.correct"
+            [class.feedback-bad]="!result.correct"
+          >
+            <p class="font-display text-sm font-black">
+              {{ result.correct ? '⚡ ¡Golpe certero!' : '💥 El guardián resiste' }}
+            </p>
+            <p class="mt-1 text-sm font-semibold leading-snug opacity-90">{{ result.explanation }}</p>
+            @if (result.correct && !allSolved()) {
+              <button type="button" class="arena-next" (click)="nextChallenge()">
+                Siguiente reto →
+              </button>
+            }
+          </div>
+        }
+
+        @if (hints()[entry.challenge.id]; as hint) {
+          <div class="mt-3 rounded-xl border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-sm text-amber-100">
+            <span class="font-black">Pista:</span> {{ hint }}
+          </div>
+        }
+
+        @if (hintNotice(); as notice) {
+          <p class="mt-2 text-xs font-bold text-amber-200/80">{{ notice }}</p>
+        }
+
+        @if (burst() === entry.challenge.id) {
+          <app-spark-burst />
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="arena-console p-6 text-center">
+      <p class="font-display text-xl font-black text-white">Esta región aún no tiene retos.</p>
+      <p class="mt-1 text-sm font-semibold text-indigo-100/60">
+        Explora el grimorio mientras llega el próximo desafío.
+      </p>
+    </section>
+  }
+  </div>
+
+  <!-- Región liberada -->
+  @if (allSolved()) {
+    <section class="arena-console mt-4 overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+        <div>
+          <p class="font-hud text-[9px] font-black tracking-[0.3em] text-emerald-300/80">REGIÓN LIBERADA</p>
+          <h2 class="mt-1 font-display text-2xl font-black text-white">{{ level.title }} conquistada</h2>
+          <p class="text-sm font-semibold text-indigo-100/60">
+            @if (level.nextLevelTitle; as nextTitle) {
+              Siguiente parada: {{ nextTitle }}.
+            } @else {
+              El mapa ya conoce tu victoria.
+            }
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          @if (level.nextLevelId; as nextId) {
+            <a [routerLink]="['/levels', nextId]" class="btn btn-sun">▶ Siguiente nivel</a>
+          }
+          <a routerLink="/dashboard" class="btn btn-ghost">Volver al mapa</a>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Estaciones: teoría, forja y entrenamiento -->
+  <div class="mt-4 grid gap-2 sm:grid-cols-3">
+    <button type="button" class="arena-station" (click)="openPanel('grimoire')">
+      <span class="text-2xl">📖</span>
+      <span class="min-w-0">
+        <span class="block font-display text-sm font-black text-white">Grimorio</span>
+        <span class="block text-[11px] font-bold text-indigo-200/55">Repasa la teoría de la región</span>
+      </span>
+    </button>
+    <button type="button" class="arena-station" (click)="openPanel('lab')" [disabled]="!lab()">
+      <span class="text-2xl">🧪</span>
+      <span class="min-w-0">
+        <span class="block font-display text-sm font-black text-white">Forja de código</span>
+        <span class="block text-[11px] font-bold text-indigo-200/55">
+          {{ labCompleted() ? 'Misión completada · puedes repetir' : 'Laboratorio del nivel' }}
+        </span>
+      </span>
+    </button>
+    <button type="button" class="arena-station" (click)="openPanel('practice')" [disabled]="!practiceSet()">
+      <span class="text-2xl">🎯</span>
+      <span class="min-w-0">
+        <span class="block font-display text-sm font-black text-white">Entrenamiento</span>
+        <span class="block text-[11px] font-bold text-indigo-200/55">Practica sin gastar XP</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Paneles de juego -->
+  @if (panel(); as p) {
+    <div class="arena-modal-backdrop" (click)="closePanel()">
+      <div class="arena-modal" (click)="$event.stopPropagation()">
+        <header class="flex items-start justify-between gap-3 border-b border-white/10 p-4 sm:p-5">
+          <div>
+            <p class="font-hud text-[9px] font-black tracking-[0.3em] text-cyan-300/60">
+              {{
+                p === 'grimoire'
+                  ? 'CONOCIMIENTO'
+                  : p === 'lab'
+                    ? 'TALLER DE CÓDIGO'
+                    : 'CAMPO DE ENTRENAMIENTO'
+              }}
+            </p>
+            <h2 class="mt-1 font-display text-xl font-black text-white">
+              {{
+                p === 'grimoire'
+                  ? 'Grimorio de la región'
+                  : p === 'lab'
+                    ? (lab()?.title ?? 'Forja de código')
+                    : (practiceSet()?.title ?? 'Entrenamiento')
+              }}
+            </h2>
+          </div>
+          <button type="button" class="arena-utility" (click)="closePanel()" aria-label="Cerrar">✕</button>
+        </header>
+
+        <div class="max-h-[72vh] overflow-y-auto p-4 sm:p-5">
+          @if (p === 'grimoire') {
+            <div class="mb-3 flex flex-wrap gap-1.5">
+              @for (lesson of level.lessons; track lesson.id; let li = $index) {
+                <button
+                  type="button"
+                  class="arena-utility"
+                  [class.grimoire-active]="grimoireLesson() === li"
+                  (click)="grimoireLesson.set(li)"
+                >
+                  {{ li + 1 }}. {{ lesson.title }}
+                </button>
+              }
+            </div>
+            @if (level.lessons[grimoireLesson()]; as lesson) {
+              <article class="grimoire-paper markdown" [innerHTML]="lesson.contentMarkdown | markdown"></article>
+              <p class="mt-3 text-xs font-semibold text-indigo-200/50">
+                La teoría no da XP… pero desbloquea los golpes críticos.
+              </p>
+            }
+          } @else if (p === 'lab') {
+            @if (lab(); as labInfo) {
+              <p class="rounded-xl border border-cyan-300/25 bg-cyan-300/10 p-3 text-sm font-semibold text-cyan-50">
+                🎯 {{ labInfo.instructions }}
+              </p>
+
+              <div class="mt-3 flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-widest">
+                <span class="arena-utility">{{ labInfo.language.icon }} {{ labInfo.language.name }}</span>
+                <span class="arena-utility text-amber-200">+{{ labInfo.reward.xp }} XP · +{{ labInfo.reward.coins }} 🪙</span>
+                @if (labCompleted()) {
+                  <span class="arena-utility text-emerald-300">✅ completado</span>
+                }
+              </div>
+
+              <p class="mt-3 rounded-xl border border-sky-300/20 bg-sky-400/10 p-3 text-xs font-semibold text-sky-100">
+                @if (labInfo.language.runner === 'csharp') {
+                  Usa <code class="rounded bg-white/10 px-1 py-0.5">Console.WriteLine(...)</code> dentro de
+                  <code class="rounded bg-white/10 px-1 py-0.5">Main()</code>.
+                } @else if (labInfo.language.runner === 'java') {
+                  Usa <code class="rounded bg-white/10 px-1 py-0.5">System.out.println(...)</code> dentro de
+                  <code class="rounded bg-white/10 px-1 py-0.5">main</code>.
+                } @else if (labInfo.language.runner === 'validate') {
+                  Este laboratorio valida la estructura del proyecto: anotaciones, imports, etiquetas y bloques.
+                  No basta con un comentario.
+                } @else {
+                  Usa <code class="rounded bg-white/10 px-1 py-0.5">print(...)</code> y une variables con f-strings.
+                }
+              </p>
+
+              <div class="mt-3 overflow-hidden rounded-2xl border border-cyan-300/25 bg-[#050817]">
+                <div class="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-amber-300"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                  <span class="ml-2 font-mono text-[10px] font-bold text-white/40">
+                    {{
+                      labInfo.language.runner === 'csharp'
+                        ? 'Program.cs'
+                        : labInfo.language.runner === 'java'
+                          ? 'Main.java'
+                          : labInfo.language.runner === 'validate'
+                            ? 'archivo del proyecto'
+                            : 'main.py'
+                    }}
+                  </span>
+                </div>
+                <textarea
+                  class="arena-code"
+                  spellcheck="false"
+                  [value]="labCode()"
+                  [disabled]="labRunning() || labChecking()"
+                  placeholder="Escribe tu código aquí…"
+                  (input)="onLabInput($event)"
+                ></textarea>
+              </div>
+
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  class="arena-utility"
+                  [disabled]="labRunning() || labChecking()"
+                  (click)="runLab()"
+                >
+                  @if (labRunning()) {
+                    <span class="animate-pulse">Ejecutando…</span>
+                  } @else {
+                    ▶️ Ejecutar
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="arena-action"
+                  [disabled]="labRunning() || labChecking()"
+                  (click)="checkLab()"
+                >
+                  @if (labChecking()) {
+                    <span class="animate-pulse">Comprobando…</span>
+                  } @else {
+                    ✅ Comprobar misión
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="arena-utility"
+                  [disabled]="labRunning() || labChecking()"
+                  (click)="resetLab()"
+                >
+                  ♻️ Reiniciar
+                </button>
+              </div>
+
+              @if (labNotice(); as note) {
+                <div
+                  class="pop-in mt-3 rounded-xl border px-3 py-2 text-sm font-bold"
+                  [class]="
+                    note.type === 'ok'
+                      ? 'border-emerald-300/50 bg-emerald-400/12 text-emerald-100'
+                      : 'border-rose-300/50 bg-rose-400/12 text-rose-100'
+                  "
+                >
+                  {{ note.type === 'ok' ? '🎉' : '⚠️' }} {{ note.text }}
+                </div>
+              }
+
+              @if (labOutput() !== null || labError()) {
+                <div class="mt-3 overflow-hidden rounded-xl border border-white/10 bg-[#050817]">
+                  <p class="border-b border-white/10 px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.24em] text-white/35">
+                    Consola
+                  </p>
+                  <pre class="max-h-56 overflow-auto p-3 font-mono text-xs leading-relaxed text-sky-200">{{ labError() || labOutput() }}</pre>
+                </div>
+              }
+
+              @if (labShowExpected()) {
+                <div class="mt-3 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-sm font-semibold text-amber-100">
+                  <p class="font-display font-black">Salida esperada</p>
+                  <pre class="mt-1 whitespace-pre-wrap font-mono text-xs">{{ labInfo.expectedOutput }}</pre>
+                </div>
+              }
+            } @else {
+              <p class="animate-pulse text-sm font-bold text-indigo-200/60">Cargando la forja…</p>
+            }
+          } @else {
+            @if (practiceSet(); as practice) {
+              <app-practice-game [practiceSet]="practice" />
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (celebrate()) {
+    <app-confetti />
+  }
+
+  @if (hitFlash()) {
+    <div class="hit-vignette"></div>
+  }
+
+  @if (comboActive() && streak() >= 2) {
+    <div [class]="'combo-hud ' + comboHeat()">
+      <span class="combo-flame text-base">{{ streak() >= 7 ? '🔥' : streak() >= 4 ? '⚡' : '✨' }}</span>
+      <span class="font-display text-sm font-extrabold">Combo x{{ streak() }}</span>
+      <span class="combo-multiplier">DMG x{{ comboMultiplier() }}</span>
+      <span class="combo-track"><span class="combo-fill" [style.width.%]="comboLeft()"></span></span>
+    </div>
+  }
+
+  @if (comboLost()) {
+    <div
+      class="pop-in fixed left-1/2 top-[120px] z-50 -translate-x-1/2 rounded-full border-[3px] border-white/20 bg-slate-900 px-4 py-1.5 font-display text-sm font-extrabold text-white shadow-[0_6px_0_rgba(0,0,0,0.35)]"
+    >
+      💔 Racha perdida · vuelve a encadenar
+    </div>
+  }
+
+  @if (reward()) {
+    <div
+      class="pop-in fixed bottom-6 right-4 z-50 rounded-2xl border-[3px] border-ink bg-sun px-5 py-3 font-display text-base font-extrabold shadow-[0_6px_0_#d97706] sm:right-6"
+    >
+      {{ reward() }}
+    </div>
+  }
+
+  @if (flight(); as fly) {
+    <div
+      class="fly-reward pointer-events-none fixed z-[60] -translate-x-1/2 rounded-full border-[3px] border-ink bg-white px-4 py-1.5 font-display text-sm font-extrabold text-brand shadow-[0_4px_0_rgba(36,26,74,0.2)]"
+      [style.left.px]="fly.x"
+      [style.top.px]="fly.y"
+    >
+      ✨ {{ fly.text }}
+    </div>
+  }
+
+  @if (rankUp(); as rank) {
+    <div class="fixed inset-0 z-[80] grid place-items-center bg-ink/60 p-4 backdrop-blur-sm">
+      <div class="card pop-in w-full max-w-sm overflow-hidden text-center">
+        <div class="bg-gradient-to-r from-brand to-candy p-4 text-white">
+          <p class="text-xs font-extrabold uppercase tracking-widest text-white/70">¡Subiste de rango!</p>
+          <h2 class="text-3xl">Rango {{ rank.rank }}</h2>
+        </div>
+        <div class="p-6">
+          <app-avatar-figure
+            [config]="auth.user()?.avatarConfig ?? null"
+            class="jump mx-auto block h-32 w-32 rounded-full border-[4px] border-ink bg-indigo-100 p-1"
+          />
+          <p class="mt-4 font-display text-2xl font-extrabold text-brand">{{ rank.title }}</p>
+          <p class="mt-1 text-sm font-semibold text-ink/55">Tu héroe es más fuerte. ¡Sigue así!</p>
+          <button type="button" class="btn btn-sun mt-5 w-full" (click)="dismissRankUp()">
+            ¡Seguir jugando!
+          </button>
+        </div>
+      </div>
+    </div>
+    <app-confetti />
+  }
+
+  @if (victory(); as win) {
+    <div class="victory-backdrop">
+      <div class="victory-card">
+        <div class="victory-banner">
+          <p class="relative text-[10px] font-extrabold uppercase tracking-[0.32em] text-white/70">
+            Región liberada
+          </p>
+          <div class="relative mt-2 flex items-center gap-4">
+            <div [class]="'grade-badge shrink-0 ' + gradeClass(win.grade)">{{ win.grade }}</div>
+            <div class="min-w-0">
+              <h2 class="text-2xl leading-tight">{{ win.levelTitle }}</h2>
+              <p class="mt-1 text-sm font-semibold text-white/80">{{ gradeLine(win.grade) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5">
+          <div class="grid grid-cols-4 gap-2">
+            <div class="victory-stat">
+              <p class="victory-stat-value">{{ win.accuracy }}%</p>
+              <p class="victory-stat-label">Precisión</p>
+            </div>
+            <div class="victory-stat">
+              <p class="victory-stat-value">{{ formatTime(win.seconds) }}</p>
+              <p class="victory-stat-label">Tiempo</p>
+            </div>
+            <div class="victory-stat">
+              <p class="victory-stat-value">x{{ win.bestCombo }}</p>
+              <p class="victory-stat-label">Combo</p>
+            </div>
+            <div class="victory-stat">
+              <p class="victory-stat-value">{{ win.mistakes }}</p>
+              <p class="victory-stat-label">Fallos</p>
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-center gap-2 text-sm font-extrabold">
+            <span class="chip border-2 border-amber-300 bg-amber-100 text-amber-800">+{{ win.xp }} XP</span>
+            <span class="chip border-2 border-yellow-300 bg-yellow-50 text-yellow-800">+{{ win.coins }} 🪙</span>
+          </div>
+
+          @if (win.nextLevelId) {
+            <a
+              [routerLink]="['/levels', win.nextLevelId]"
+              (click)="dismissVictory()"
+              class="btn btn-primary mt-4 w-full justify-between gap-2"
+            >
+              <span>▶ Siguiente nivel</span>
+              <span class="max-w-[55%] truncate text-xs font-extrabold opacity-80">{{ win.nextLevelTitle }}</span>
+            </a>
+            <button type="button" class="btn btn-ghost mt-2 w-full text-sm" (click)="dismissVictory()">
+              Volver al mapa después
+            </button>
+          } @else {
+            <a routerLink="/dashboard" (click)="dismissVictory()" class="btn btn-primary mt-4 w-full">
+              🏆 Volver al mapa
+            </a>
+            <button type="button" class="btn btn-ghost mt-2 w-full text-sm" (click)="dismissVictory()">
+              Quedarme aquí un rato
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+    <app-confetti />
+  }
+}
